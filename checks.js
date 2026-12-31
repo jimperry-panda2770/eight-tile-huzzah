@@ -3,6 +3,18 @@
 // Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
+  '1.1.0': [
+    ['room-start', 'On the first screen, tap <b>Play someone</b>, then <b>Start a new room</b>. Type a nickname if it asks.', 'A board opens, and a code such as PANDA42 shows with a square code and <b>Send the link</b>.'],
+    ['room-join', 'On a second phone, tap <b>Play someone</b>, then <b>Join with a code</b>, and type the code.', 'Both phones show the same board, with each other’s names at the top.'],
+    ['room-camera', 'Start another room, and point the second phone’s camera at the square code.', 'The game opens there with the code filled in.'],
+    ['room-turns', 'Take a few turns on both phones.', 'Each word shows on the other phone within a few seconds, and it says whose turn it is.'],
+    ['room-away', 'Play a word, then close the game on both phones. Open it again later.', '<b>Play someone</b> says <b>Your turn</b> on the phone whose turn it is. The game is just as you left it.'],
+    ['room-signal', 'When it’s your turn in a room, turn on airplane mode, put down a word and tap <b>Play</b>. Then turn it off and tap <b>Play</b> again.', 'First it says the turn didn’t send, and your tiles stay where they are. Then it sends once.'],
+    ['room-again', 'Finish a <b>Quick</b> game in a room, then tap <b>Play again</b>.', 'Both phones get a new board. The player who went second goes first.'],
+    ['room-leave', 'In a room, tap the button with two people, then <b>Leave the room</b>.', 'The other phone says you left.'],
+    ['room-computer', 'With a room open, play the computer from the first screen.', 'Both games are kept, and neither changes the other.'],
+    ['room-update', 'If you had a game or results before this version, look for them.', '<b>Keep playing</b> and <b>Your results</b> are just as they were.']
+  ],
   '1.0.1': [
     ['light-board', 'Open a game with your phone in dark mode. Or choose <b>Dark</b> in <b>Colors and text size</b>.', 'The board is light. The menus and the space around it are dark.'],
     ['settings-look', 'On the first screen, tap <b>Settings</b>, then <b>Colors and text size</b>.', 'The themes, light and dark, and text sizes open.'],

@@ -24,7 +24,7 @@ module.exports = [
   // qrcode.js is other people's code, kept exactly as it came.
   { ignores: ['node_modules/', 'test-results/', 'playwright-report/', 'blob-report/', 'qrcode.js'] },
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
-  { files: ['*.js', 'optional/**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'script', globals: { ...browser, ...names('APP Data Engine Model Kit Beta IdbStore') } }, rules: { ...rules, 'no-console': 'error' } },
+  { files: ['*.js', 'optional/**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'script', globals: { ...browser, ...names('APP Data Engine Rooms Model Kit Beta IdbStore') } }, rules: { ...rules, 'no-console': 'error' } },
   // The shared files are written as "const Working = …", so the app can use the name.
   { files: ['*.js', 'optional/**/*.js'], ignores: ['working.js'], languageOptions: { globals: names('Working') } },
   { files: ['*.js'], ignores: ['back.js', 'vote.js', 'snapshot.js'], languageOptions: { globals: names('Back Vote Snapshot') } },
@@ -36,5 +36,5 @@ module.exports = [
   { files: ['tests/unit/list-model.js'], languageOptions: { globals: names('self crypto APP') } }, // read as page code by the tests
   { files: ['server/rooms.js'], languageOptions: { sourceType: 'script' }, rules: { 'no-unused-vars': 'off', 'no-redeclare': 'off', 'no-var': 'off', 'prefer-const': 'off' } }, // Google Apps Script
   // Browser tests hand some code to the page, so they use page names too.
-  { files: ['tests/browser/**/*.js'], languageOptions: { globals: { ...browser, ...names('APP Data Engine Model Kit Beta IdbStore Working Saves Back Vote Snapshot') } } }
+  { files: ['tests/browser/**/*.js'], languageOptions: { globals: { ...browser, ...names('APP Data Engine Rooms Model Kit Beta IdbStore Working Saves Back Vote Snapshot') } } }
 ];

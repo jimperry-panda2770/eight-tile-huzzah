@@ -6,13 +6,15 @@ self.APP = {
   // Names the saved information on people's phones. Once the app is published, NEVER change it, or they lose sight of their game.
   id: 'eight-tile-huzzah',
   name: 'Eight Tile Huzzah',
-  version: '1.0.1',
+  version: '1.1.0',
   // The template version this app was last matched with. The update-from-template skill changes it.
-  template: '1.3.1',
+  template: '1.3.2',
   url: 'https://jimperry-panda2770.github.io/eight-tile-huzzah/',
 
   // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
+  // The address of this game's own room script, for playing another person. See docs/rooms.md. With '' the game has no rooms.
+  rooms: '',
   // Every outside address this app may contact. It must match connect-src in index.html exactly.
   hosts: ['https://script.google.com', 'https://script.googleusercontent.com'],
 
@@ -34,6 +36,7 @@ self.APP = {
     cup: 'M7 4h10v6a5 5 0 0 1-10 0zM7 6H4v1.500A3 3 0 0 0 7 10.500M17 6h3v1.500a3 3 0 0 1-3 3M12 15v3.500M8.500 20.500h7',
     bag: 'M8.500 8.500C5 11 4 14 4 16.500C4 19.500 6 20.500 12 20.500s8-1 8-4c0-2.500-1-5.500-4.500-8M8 5.500l1 3h6l1-3c-1.300.7-2.600.7-4 0c-1.400.7-2.700.7-4 0z',
     home: 'M4 11.500L12 4.500l8 7M6 10v10h12V10M10 20v-5.500h4V20',
+    people: 'M9 11a3.500 3.500 0 1 0 0-7a3.500 3.500 0 0 0 0 7zM2.500 20c0-4 2.700-6.500 6.500-6.500s6.500 2.500 6.500 6.500M15.500 4.300a3.500 3.500 0 0 1 0 6.400M18 14.200c2.200.900 3.500 3 3.500 5.800',
     flip: 'M4.500 8H18m0 0l-3.500-3.500M18 8l-3.500 3.500M19.500 16H6m0 0l3.500-3.500M6 16l3.500 3.500'
   },
 
@@ -41,6 +44,14 @@ self.APP = {
   testing: true,
 
   notes: [
+    { version: '1.1.0', date: 'December 31, 2026', main: 'Play another person with a room code.', items: [
+      'Tap Play someone, start a room, and send the code to another phone. A camera can read the square code too.',
+      'Take turns right away, or over several days. A room stays open until 14 days after the last move.',
+      'Neither phone can see the other player’s tiles.',
+      'You can have six rooms at once, and still play the computer.',
+      'Your results count games against people too.',
+      'A feedback picture shows some buttons and backgrounds more accurately.'
+    ] },
     { version: '1.0.1', date: 'December 31, 2026', main: 'The board is now always light and easy to see.', items: [
       'The board stays light, even when your phone is dark. System, Light and Dark still change the menus and everything else.',
       'Settings now has a button for Colors and text size.',

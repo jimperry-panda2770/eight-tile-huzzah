@@ -6,7 +6,7 @@
    Load version.js and working.js first. qrcode.js is optional. */
 'use strict';
 self.Kit = (() => {
-  const VERSION = '2.2.1';
+  const VERSION = '2.2.2';
   const $ = (selector, within = document) => within.querySelector(selector);
 
   /* ---------- Words that are safe to put into a page ---------- */

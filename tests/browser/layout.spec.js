@@ -12,7 +12,7 @@ async function axe(page) { const { violations } = await new AxeBuilder({ page })
 for (const [width, height, name] of SCREENS) test(`nothing is cut off on a ${name}, at any text size`, async ({ page, site }) => {
   await page.setViewportSize({ width, height });
   for (const text of ['normal', 'xxl']) {
-    await site.open(page, { [site.key]: samples[1], ...look(site, { text }) }); expect(await tooWide(page), `first screen, ${text}`).toEqual([]);
+    await site.open(page, { [site.key]: samples[2], ...look(site, { text }) }); expect(await tooWide(page), `first screen, ${text}`).toEqual([]);
     for (const sheet of SHEETS) { await menu(page, sheet); expect(await tooWide(page), `${sheet}, ${text}`).toEqual([]); await expect(page.locator(`${await top(page)} .foot .btn`).last()).toBeInViewport(); await shut(page); }
     await page.getByRole('button', { name: 'Help' }).click(); expect(await tooWide(page), `Help, ${text}`).toEqual([]); await shut(page);
     await page.locator('.boardrow').click(); expect(await tooWide(page), `Board, ${text}`).toEqual([]); await shut(page);
@@ -24,7 +24,7 @@ for (const [width, height, name] of SCREENS) test(`nothing is cut off on a ${nam
 });
 
 for (const mode of ['light', 'dark']) for (const theme of ['harbor', 'meadow', 'sunset', 'fantastic', 'high contrast']) test(`accessibility: ${theme}, ${mode}`, async ({ page, site }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' }); await site.open(page, { [site.key]: samples[1], ...look(site, { look: theme === 'high contrast' ? 'harbor' : theme, mode, contrast: theme === 'high contrast' }) }); expect(await axe(page), 'first screen').toEqual([]);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await site.open(page, { [site.key]: samples[2], ...look(site, { look: theme === 'high contrast' ? 'harbor' : theme, mode, contrast: theme === 'high contrast' }) }); expect(await axe(page), 'first screen').toEqual([]);
   await page.getByRole('button', { name: 'Menu', exact: true }).click(); expect(await axe(page), 'menu').toEqual([]); await page.keyboard.press('Escape');
   for (const sheet of SHEETS) { await menu(page, sheet); expect(await axe(page), sheet).toEqual([]); await shut(page); }
   await page.getByRole('button', { name: 'Help' }).click(); await page.locator('#ksheet summary').first().click(); expect(await axe(page), 'Help').toEqual([]);
@@ -35,7 +35,7 @@ for (const mode of ['light', 'dark']) for (const theme of ['harbor', 'meadow', '
 
 // The 169 squares and the eight tiles can't all be 44 wide on a phone. Tiles can be dragged with the square outlined, or tapped in along the arrow, so no small target is the only way.
 test('buttons are big enough for a finger', async ({ page, site }) => {
-  await page.setViewportSize({ width: 360, height: 640 }); await site.open(page, { [site.key]: samples[1] });
+  await page.setViewportSize({ width: 360, height: 640 }); await site.open(page, { [site.key]: samples[2] });
   const small = () => page.evaluate(() => [...document.querySelectorAll('button:not(.cell, .tile), .btn, #ksheet summary, .segs label, .looks6 label, #ksheet .seg label')].filter(e => e.getClientRects().length && (e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().width < 44)).map(e => `${e.outerHTML.slice(0, 80)} ${e.getBoundingClientRect().width}x${e.getBoundingClientRect().height}`));
   expect(await small()).toEqual([]); for (const sheet of SHEETS) { await menu(page, sheet); expect(await small(), sheet).toEqual([]); await shut(page); } await page.locator('.boardrow').click(); expect(await small(), 'Board').toEqual([]); await shut(page);
   await playing(page); expect(await small(), 'game').toEqual([]); const wide = await page.evaluate(() => [document.querySelector('.rack .tile').offsetWidth, document.querySelector('.cell').offsetWidth]); expect(wide[0]).toBeGreaterThanOrEqual(38); expect(wide[1]).toBeGreaterThanOrEqual(24);

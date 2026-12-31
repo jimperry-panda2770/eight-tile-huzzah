@@ -17,4 +17,9 @@ const settings = { level: 'medium', length: 'full', layout: 'starburst', frequen
 const stats = { played: 6, won: 4, streak: 2, longest: 3, best: 312, word: ['QUIZ', 88], eights: 1, levels: { easy: [4, 3], medium: [2, 1], hard: [0, 0] } };
 const make = (racks, more, how = {}) => JSON.stringify({ schema: 1, game: game(racks, more), settings: { ...settings, ...how }, stats });
 
-module.exports = { make, settings, stats, 1: make() };
+
+// Shape 2, from 1.1.0: a name, a random number for rooms, and a room where the other player's tiles are only counted.
+const room = () => { const g = game(); return { code: 'PANDA42', round: 1, rev: 5, joined: true, name: 'Ann', other: 'Bo', gone: false, counted: false, at: 1798700000000, game: { ...g, level: 'easy', bag: '?'.repeat(g.bag.length), racks: [g.racks[0], '????????'] } }; };
+const two = JSON.stringify({ ...JSON.parse(make()), schema: 2, stats: { ...stats, people: [2, 1] }, name: 'Ann', player: '0f8fad5b-d9cb-469f-a165-70867728950e', rooms: [room()] });
+
+module.exports = { make, settings, stats, 1: make(), 2: two };
