@@ -5,6 +5,17 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.3.0] - 2026-12-31
+
+### Added
+- Past games, from Your results. `Model.recent` keeps finished games for 3 days, and never more than 50. Older ones are cleared when the first screen or the list opens.
+
+### Security
+- The other player's name in a past game is only on this device, and is covered in feedback pictures.
+
+### Saved data
+- Shape 4 adds `past`. Finished room games that are still in the list become the first ones. A copy of the original is kept. An earlier version can't open shape 4, and leaves it alone.
+
 ## [1.2.0] - 2026-12-31
 
 ### Added
