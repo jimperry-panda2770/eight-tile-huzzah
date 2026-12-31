@@ -2,7 +2,7 @@
 // Finds mistakes in the code. Run with: npm run lint. The rules are listed here, so no extra packages are needed.
 const names = list => Object.fromEntries(list.split(/\s+/).map(name => [name, 'readonly']));
 
-const browser = names('self window document navigator location localStorage indexedDB caches crypto fetch console matchMedia getComputedStyle AudioContext addEventListener setTimeout clearTimeout setInterval clearInterval requestAnimationFrame structuredClone URL Blob FormData Event MessageChannel AbortSignal Request Response SpeechSynthesisUtterance Image Audio Storage DOMException MutationObserver NodeFilter innerWidth innerHeight history HTMLDialogElement CanvasRenderingContext2D Path2D dispatchEvent File FileReader TextEncoder TextDecoder');
+const browser = names('self window document navigator location localStorage indexedDB caches crypto fetch console matchMedia getComputedStyle AudioContext addEventListener setTimeout clearTimeout setInterval clearInterval requestAnimationFrame structuredClone URL Blob FormData Event MessageChannel AbortSignal Request Response SpeechSynthesisUtterance Image Audio Storage DOMException MutationObserver NodeFilter innerWidth innerHeight history HTMLDialogElement CanvasRenderingContext2D Path2D dispatchEvent PointerEvent File FileReader TextEncoder TextDecoder');
 const node = names('require module process __dirname console setTimeout clearTimeout setInterval clearInterval Buffer URL structuredClone fetch AbortSignal');
 
 const rules = {

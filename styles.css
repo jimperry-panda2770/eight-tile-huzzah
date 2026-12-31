@@ -172,7 +172,7 @@ body.playing { overflow-x: hidden; }
 #ksheet .nums div { padding: .5rem .7rem; border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; }
 #ksheet .nums dt { font-size: .95rem; color: var(--dim); } #ksheet .nums dd { font-size: 1.35rem; font-weight: 800; }
 #ksheet .final { display: flex; justify-content: space-around; text-align: center; font-size: 1.05rem; } #ksheet .final b { display: block; font-size: 2.4rem; line-height: 1.1; }
-#ksheet #find { display: flex; gap: .5rem; } #ksheet #find input { flex: 1; min-height: 3rem; padding: .4rem .8rem; border: 2px solid var(--edge); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: max(1em, 16px); } #ksheet #find .btn { width: auto; }
+#ksheet #lookup { display: flex; gap: .5rem; } #ksheet #lookup input { flex: 1; min-height: 3rem; padding: .4rem .8rem; border: 2px solid var(--edge); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: max(1em, 16px); } #ksheet #lookup .btn { width: auto; }
 
 /* Large text on a small phone: the words around the board stop growing where they would push it off the screen */
 header.top > b { font-size: min(1.15rem, 5.6vw); overflow-wrap: normal; }
@@ -187,3 +187,9 @@ header.top button { width: min(2.9rem, 13vw); height: min(2.9rem, 13vw); }
 .game .tools button { font-size: min(.82rem, 3.7vw); min-height: min(3.1rem, 60px); } .game .tools .ico { width: min(1.4rem, 26px); height: min(1.4rem, 26px); }
 .game .tools .go { font-size: min(1.1rem, 5vw); } .game .tools.end button { font-size: min(1.05rem, 5vw); }
 .boardrow { flex-wrap: nowrap; font-size: min(1em, 5vw); } .boardrow svg, .boardrow .any { width: min(3.6rem, 18vw); height: min(3.6rem, 18vw); }
+
+/* The small pictures that show how the arrow works */
+#ksheet .how { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .7rem; margin-bottom: .6rem; }
+.demo { display: grid; grid-template-columns: repeat(4, min(1.75rem, 8vw)); grid-auto-rows: min(1.75rem, 8vw); gap: 2px; padding: 2px; border-radius: 6px; background: var(--grid); font-size: min(1.15rem, 5.2vw); }
+.demo i { display: grid; place-items: center; border-radius: 3px; background: var(--cell); font-style: normal; font-weight: 800; line-height: 1; }
+.demo .on { background: var(--card); color: var(--sel); box-shadow: inset 0 0 0 2px var(--sel); }

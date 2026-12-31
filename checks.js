@@ -6,8 +6,8 @@ APP.tests = {
   '1.0.0': [
     ['start', 'Choose <b>Easy</b> and tap <b>New game</b>.', 'A board opens with eight tiles under it. It says whose turn it is.'],
     ['tap', 'Tap a tile, then tap a square. Do it again to make a word through the star.', 'Each tile goes where you tapped. The word and its points show above your tiles.'],
-    ['drag', 'Drag a tile from your rack to the board. Drag it to another square, then back to the rack.', 'It follows your finger, and lands where the outline shows.'],
-    ['type', 'With no tile chosen, tap an empty square. Tap it again. Then tap a few tiles.', 'An arrow shows, turns the other way, and your tiles fill in along it.'],
+    ['drag', 'Drag a tile from your rack to the board. Drag it to another square, then back to the rack.', 'It follows your finger, and lands where the outline shows. No tile is left floating on the screen.'],
+    ['type', 'With no tile chosen, tap an empty square. Tap the arrow to turn it. Then tap a few tiles.', 'A line under the board says what to do next, and your tiles fill in the way the arrow points.'],
     ['wrong', 'Put down tiles that don’t make a word and tap <b>Play</b>.', 'It says the word isn’t in the list. You lose nothing.'],
     ['play', 'Play a real word.', 'The points are added, you get new tiles, and the computer takes its turn. Its new tiles have an orange outline.'],
     ['meaning', 'Tap a word that has been played.', 'It shows what the word means.'],

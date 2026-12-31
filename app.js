@@ -74,7 +74,7 @@
   // A row of choices. The kit's own rows put three choices on two lines.
   const segs = (name, label, choices, now) => `<fieldset class="pick"><legend>${label}</legend><div class="segs">${Object.entries(choices).map(([key, words]) => `<label><input type="radio" name="${name}" value="${key}" ${key === now ? 'checked' : ''}><span>${words}</span></label>`).join('')}</div></fieldset>`;
   function drawHome() {
-    page = 'home'; document.body.classList.remove('playing'); stopClock(); clearTimeout(thinking); thinking = 0; placed = []; // the computer's turn starts over when the game is opened again
+    clearDrag(); page = 'home'; document.body.classList.remove('playing'); stopClock(); clearTimeout(thinking); thinking = 0; placed = []; // the computer's turn starts over when the game is opened again
     const s = state.settings, g = game(), live = g && !g.over;
     main.innerHTML = `${header()}<main id="main" class="home" data-safe>
       <div class="hero"><div class="word" aria-hidden="true">${[...'HUZZAH'].map(l => tileHtml(l)).join('')}</div><h1 tabindex="-1">Eight tiles, a new board every time</h1></div>
@@ -132,6 +132,7 @@
 
   /* ---------- The game screen ---------- */
   function drawGame() {
+    clearDrag();
     main.innerHTML = `${header()}<main id="main" class="game" data-safe><h1 class="sr" tabindex="-1">Game</h1><div class="field"><div class="board" role="grid" aria-label="Board"></div></div><div class="scores"></div><div class="status" role="status" aria-live="polite"></div><div class="rack" role="group" aria-label="Your tiles"></div><div class="tools" role="group" aria-label="Actions"></div></main>`;
     // On a phone the scores come first. The order in the page stays the same, so wide screens can put the board beside them.
     if (!wide.matches) $('.game').insertBefore($('.scores'), $('.field'));
@@ -196,6 +197,7 @@
     else if (now?.good) words = `<span><b>${esc(list(now.words.map(w => w.word)))}</b> scores <b>${now.total}</b>${now.all ? ', with 50 for all eight' : ''}</span>`;
     else if (now?.wrong) words = `<span class="bad">${esc(list(now.wrong))} ${now.wrong.length > 1 ? 'aren’t' : 'isn’t'} in the word list</span>`;
     else if (tip) words = '<span>Hint: use the marked tiles on the marked squares. Tap Hint again to place them.</span>';
+    else if (cursor && !placed.length) words = cursor.across ? '<span>Tap your tiles to spell <b>across</b>.<br>Tap the arrow to go down.</span>' : '<span>Tap your tiles to spell <b>down</b>.<br>Tap the arrow to put it away.</span>';
     else if (!g.log.length) words = '<span>Your turn. Make a word through the star.</span>';
     else words = `<span>${lastTurn()} ${g.turn ? '' : 'Your turn.'}</span>`;
     const box = $('.status'); if (box.innerHTML !== words) box.innerHTML = words;
@@ -224,7 +226,8 @@
     if (!mine()) return;
     if (!free(cell)) { takeBack(cell); return; }
     if (picked >= 0) { cursor = null; putDown(picked, cell); return; }
-    cursor = cursor?.cell === cell ? (cursor.across ? { cell, across: false } : null) : { cell, across: true }; changed();
+    // The first tap shows the arrow, the next turns it down, and one more puts it away. Partway through a word, a tap just puts it away.
+    cursor = cursor?.cell !== cell ? { cell, across: true } : cursor.across && !placed.length ? { cell, across: false } : null; changed();
   }
   function tapRack(slot) {
     if (!mine()) { if (!game().over) toast('Wait for your turn. You can shuffle your tiles.'); return; }
@@ -232,40 +235,50 @@
     picked = picked === slot ? -1 : slot; changed(); $(`.rack [data-slot="${slot}"]`)?.focus();
   }
 
-  /* Dragging. A tile is held a little above the finger, so it can be seen. */
+  /* Dragging. A tile is held a little above the finger, so it can be seen.
+     The tile being dragged stays in the page, only fainter, until the drag ends. If it were redrawn, phones would stop
+     reporting the finger, and the floating copy would be left behind. */
   let drag = null, justDragged = false;
-  main.addEventListener('pointerdown', event => {
-    if (page !== 'game' || !mine() || event.button) return; const from = event.target.closest('.rack button'), cell = event.target.closest('.cell'), p = cell && placed.find(x => x.cell === Number(cell.dataset.cell));
+  function clearDrag() { // safe to call at any time
+    const d = drag; drag = null; document.querySelectorAll('.ghost').forEach(g => g.remove()); $('.cell.over')?.classList.remove('over');
+    if (d?.source) d.source.style.opacity = ''; return d;
+  }
+  // A new touch ends any drag the phone never finished.
+  addEventListener('pointerdown', event => {
+    if (drag) { clearDrag(); changed(); return; }
+    if (page !== 'game' || !mine() || event.button) return; const from = event.target.closest?.('.rack button'), cell = event.target.closest?.('.cell'), p = cell && placed.find(x => x.cell === Number(cell.dataset.cell));
     if (!from && !p) return;
-    drag = { slot: from ? Number(from.dataset.slot) : p.slot, p, x: event.clientX, y: event.clientY, id: event.pointerId, lift: event.pointerType === 'mouse' ? 0 : 34, ghost: null, over: -1 };
-  });
+    drag = { slot: from ? Number(from.dataset.slot) : p.slot, p, source: from || $('.tile', cell), x: event.clientX, y: event.clientY, id: event.pointerId, lift: event.pointerType === 'mouse' ? 0 : 34, ghost: null, over: -1 };
+  }, true);
   function cellAt(x, y) { const box = $('.board').getBoundingClientRect(), c = Math.floor((x - box.left) / box.width * 13), r = Math.floor((y - box.top) / box.height * 13); return c >= 0 && c < 13 && r >= 0 && r < 13 ? r * 13 + c : -1; }
   addEventListener('pointermove', event => {
     if (!drag || event.pointerId !== drag.id) return;
+    if (event.pointerType === 'mouse' && !event.buttons) { clearDrag(); return; }
     if (!drag.ghost) {
       if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 7) return;
-      const letter = drag.p ? drag.p.letter : game().racks[0][drag.slot], wide = $('.board').offsetWidth / 13 * 1.35;
-      if (drag.p) placed.splice(placed.indexOf(drag.p), 1); picked = -1; cursor = null; changed();
-      const box = document.createElement('div'); box.innerHTML = tileHtml(letter, ' ghost'); drag.ghost = box.firstChild; drag.half = wide / 2;
-      Object.assign(drag.ghost.style, { width: `${wide}px`, height: `${wide}px`, fontSize: `${wide * 0.62}px` }); document.body.append(drag.ghost);
-      const home = $(`.rack [data-slot="${drag.slot}"]`); if (home) home.style.opacity = '.25';
+      const letter = drag.p ? drag.p.letter : game().racks[0][drag.slot], across = $('.board').offsetWidth / 13 * 1.35;
+      picked = -1; cursor = null; $('.rack .sel')?.classList.remove('sel'); drawBoard();
+      const box = document.createElement('div'); box.innerHTML = tileHtml(letter, ' ghost'); drag.ghost = box.firstChild; drag.half = across / 2;
+      Object.assign(drag.ghost.style, { width: `${across}px`, height: `${across}px`, fontSize: `${across * 0.62}px` }); document.body.append(drag.ghost); drag.source.style.opacity = '.25';
+      try { main.setPointerCapture(drag.id); } catch { /* the finger was already lifted */ }
     }
     const x = event.clientX, y = event.clientY - drag.lift; drag.ghost.style.transform = `translate(${x - drag.half}px, ${y - drag.half}px)`;
-    const over = cellAt(x, y), good = over >= 0 && free(over) ? over : -1;
+    const over = cellAt(x, y), good = over >= 0 && (free(over) || over === drag.p?.cell) ? over : -1;
     if (good !== drag.over) { $('.cell.over')?.classList.remove('over'); if (good >= 0) $(`[data-cell="${good}"]`).classList.add('over'); drag.over = good; }
   });
-  function endDrag(event, cancelled) {
-    if (!drag || event.pointerId !== drag.id) return; const d = drag; drag = null; if (!d.ghost) return;
-    d.ghost.remove(); $('.cell.over')?.classList.remove('over'); justDragged = true; setTimeout(() => { justDragged = false; }, 60);
-    if (!cancelled && mine() && d.over >= 0) {
-      if (d.p) { placed.push({ ...d.p, cell: d.over }); tone(CLICK); changed(); } else { changed(); putDown(d.slot, d.over); }
-      return;
-    }
+  addEventListener('pointerup', event => {
+    if (!drag || event.pointerId !== drag.id) return; const d = clearDrag(); if (!d.ghost) return;
+    justDragged = true; setTimeout(() => { justDragged = false; }, 60); if (!mine()) { changed(); return; }
+    if (d.over >= 0) { if (d.p) { d.p.cell = d.over; focus = d.over; tone(CLICK); } else putDown(d.slot, d.over); changed(); return; }
+    if (d.p) { if (cellAt(event.clientX, event.clientY - d.lift) < 0) placed.splice(placed.indexOf(d.p), 1); changed(); return; } // off the board goes back to the rack
     const on = document.elementFromPoint(event.clientX, event.clientY)?.closest?.('.rack [data-slot]');
-    if (!cancelled && !d.p && on && Number(on.dataset.slot) !== d.slot) reorder(d.slot, Number(on.dataset.slot));
-    changed();
-  }
-  addEventListener('pointerup', event => endDrag(event, false)); addEventListener('pointercancel', event => endDrag(event, true));
+    if (on && Number(on.dataset.slot) !== d.slot) reorder(d.slot, Number(on.dataset.slot)); changed();
+  });
+  // The phone stopped the drag, or the app was left. The tile goes back to where it was.
+  const stopDrag = () => { if (drag) { clearDrag(); if (page === 'game') changed(); } };
+  addEventListener('pointercancel', event => { if (event.pointerId === drag?.id) stopDrag(); });
+  main.addEventListener('lostpointercapture', event => { if (event.target === main && event.pointerId === drag?.id) stopDrag(); });
+  addEventListener('blur', stopDrag); document.addEventListener('visibilitychange', stopDrag);
   function setRack(order) { // order: the old places, in their new order
     const g = game(), rack = g.racks[0]; g.racks[0] = order.map(i => rack[i]).join(''); for (const p of placed) p.slot = order.indexOf(p.slot); picked = -1; save();
   }
@@ -367,10 +380,10 @@
   };
   ACTIONS.words = () => {
     const g = game(), turns = g ? g.log : [];
-    open('Words', `<form id="find"><label class="sr" for="look">Look up a word</label><input id="look" type="text" maxlength="13" placeholder="Look up a word" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button class="btn main" type="submit">Look up</button></form><div id="found" aria-live="polite" data-private></div>
+    open('Words', `<form id="lookup"><label class="sr" for="lookword">Look up a word</label><input id="lookword" type="text" maxlength="13" placeholder="Look up a word" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button class="btn main" type="submit">Look up</button></form><div id="found" aria-live="polite" data-private></div>
       ${turns.length ? `<h3>This game</h3><ul class="turns">${turns.map(e => `<li><small>${e.who ? 'Computer' : 'You'}</small><span>${e.type === 'play' ? e.words.map(w => `<button type="button" data-do="meaning" data-word="${esc(w[0])}">${esc(w[0])}</button>`).join('') : e.type === 'swap' ? `Swapped ${e.many}` : 'Passed'}</span><b>${e.type === 'play' ? `+${e.total}` : ''}</b></li>`).join('')}</ul><p class="soft small">Tap a word to see what it means.</p>` : ''}`); allSafe();
-    $('#find').addEventListener('submit', async event => {
-      event.preventDefault(); const word = $('#look').value.trim().toLowerCase(), box = $('#found'); if (!word) { box.textContent = 'Type a word first.'; return; }
+    $('#lookup').addEventListener('submit', async event => {
+      event.preventDefault(); const word = $('#lookword').value.trim().toLowerCase(), box = $('#found'); if (!word) { box.textContent = 'Type a word first.'; return; }
       try { await getWords(); await getMeanings(); } catch { box.textContent = 'The word list couldn’t be opened. Try again with a signal.'; return; }
       const family = g && !g.over ? g.family : state.settings.family;
       if (/^[a-z]+$/.test(word) && Engine.isWord(tree, word, { family })) box.innerHTML = meaningHtml(word); else box.textContent = `“${word}” isn’t in the word list.`;
@@ -435,9 +448,12 @@
   ACTIONS.privacy = () => { open('Privacy', `<p>Your game, results and settings stay on this device. There is no account, no advertising and no tracking.</p><p>${APP.inbox ? `If you send feedback, it includes your stars, your comment, the app’s version and, if you leave the box checked, what you were playing. A picture of the screen goes only if you tick its box. A random number shows which messages came from the same device. No name or email is sent.${voting ? ` ${Vote.privacy}` : ''}` : 'Nothing you do is sent anywhere.'}</p><p>Like any website, the company that hosts the app’s files can see that a device asked for them.</p><p>Clearing the browser’s data erases your game and results, so save a backup file if you want to keep them.</p>`); allSafe(); };
 
   /* ---------- Help and the first-use walkthrough ---------- */
+  const demo = squares => `<span class="demo" aria-hidden="true">${[...squares].map(x => (x === ' ' ? '<i></i>' : /[A-Z]/.test(x) ? tileHtml(x) : `<i class="on">${x}</i>`)).join('')}</span>`;
+  const ARROW = `<span class="how">${demo('→   ')}<span>Tap the square where your word starts. The arrow points across.</span></span><span class="how">${demo('↓   ')}<span>To spell down instead, tap the arrow.</span></span><span class="how">${demo('CAT→')}<span>Tap your tiles in order. Each one drops in, and the arrow moves along.</span></span>`;
   const HELP = [
     ['How to play', ['Take turns making words with the computer. The first word goes through the star. After that, each word has to touch one that’s already there.', 'Put your tiles in one line, across or down. Every new word they make has to be in the word list. You get new tiles after each turn, so you have eight until the bag is empty.']],
-    ['Put tiles on the board', ['Drag a tile to a square. Or tap a tile, then tap a square.', 'For a whole word, tap the square where it starts. An arrow shows which way it goes, and tapping again turns it. Then tap your tiles in order.', 'Tap a tile you just put down to take it back. <b>Undo</b> takes back the last one.']],
+    ['Put tiles on the board', ['Drag a tile to a square. Or tap a tile, then tap a square.', 'Tap a tile you just put down to take it back. <b>Undo</b> takes back the last one.']],
+    ['Spell a whole word with the arrow', [ARROW, 'The arrow skips over tiles that are already on the board. To put it away, tap it again.']],
     ['Scoring', ['Add up the numbers on the tiles. Your score shows before you play.', '<b>2L</b> and <b>3L</b> count one letter two or three times. <b>2W</b> and <b>3W</b> do the same for the whole word. Each works once, for the first word that covers it.', 'Use all eight tiles in one turn for 50 extra points.']],
     ['Blank tiles', ['There are two. A blank can be any letter, and scores 0. The app asks which letter when you put it down.']],
     ['If a word isn’t in the list', ['You lose nothing. Take your tiles back and try something else. The list has about 106,000 American English words. Names, abbreviations and hurtful words are left out.', 'Family-friendly words only is on until you turn it off in <b>Settings</b>.']],
@@ -462,6 +478,7 @@
   const STEPS = [
     ['Welcome', 'Make words with eight tiles, and score more than the computer. The board is different every time.'],
     ['Put down a word', 'Drag tiles onto the board, or tap a tile and then a square. The first word goes through the star.'],
+    ['Spell a whole word', `The quickest way is to use the arrow.</p><p>${ARROW}`],
     ['Use the bonus squares', 'Green squares multiply a letter, and purple squares multiply the whole word. Your score shows before you play.'],
     ['All eight', 'Use all eight tiles in one turn for 50 extra points. Huzzah!'],
     ['Need a hand?', 'Hint shows you a word. Tap any word on the board to see what it means. The question mark opens Help.']
