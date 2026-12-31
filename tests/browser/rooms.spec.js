@@ -89,3 +89,13 @@ for (const [width, height] of [[320, 568], [360, 640], [390, 780], [1280, 720]])
 });
 
 test('without an address there are no rooms', async ({ page, site }) => { site.edit('version.js', /rooms: '[^']*'/, "rooms:  ''"); await site.open(page); await expect(page.locator('[data-do=people]')).toHaveCount(0); await menu(page, 'Privacy'); await expect(page.locator('#ksheet')).not.toContainText('room'); });
+
+test('only a real room code in the address opens the join screen', async ({ page, site }) => {
+  ready(site); await site.open(page); for (const part of ['room=DUCK42', 'help', 'DUCK', 'x-DUCK42']) { await page.evaluate(h => { location.hash = h; }, part); await page.waitForTimeout(120); await expect(page.locator('#ksheet')).toBeHidden(); }
+  await page.evaluate(() => { location.hash = 'duck42'; }); await expect(page.locator('#sheet-title')).toHaveText('What’s your name?');
+});
+
+test('with no signal it stops asking and says so, and catches up when the signal is back', async ({ browser, site }, info) => {
+  const r = await pair(browser, site, info), [, next] = await turnOf(r); await next.context().setOffline(true); await next.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await expect(next.locator('.status')).toContainText('No signal', { timeout: 9000 });
+  await next.context().setOffline(false); await expect(next.locator('.status')).not.toContainText('No signal', { timeout: 9000 });
+});

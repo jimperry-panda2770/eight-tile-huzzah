@@ -26,7 +26,11 @@ const test = base.test.extend({
     allowed.add(new URL(server.url).origin);
     await context.route(url => !allowed.has(url.origin) && /^https?:/.test(url.href), route => { outside.push({ url: route.request().url(), body: route.request().postData() }); return route.abort(); });
 
+    // The room script is an approved address. Here it always says that nothing is new, unless a test plays real rooms (rooms.spec.js).
+    const asked = []; if (APP.rooms) await context.route(APP.rooms, route => { asked.push(route.request().postData()); return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true,"same":true}' }); });
+
     const site = {
+      asked,
       url: server.url, root, broken, outside, app: APP,
       allow: origin => allowed.add(origin), // another server on this computer
       edit(name, from, to) { const file = path.join(root, name), text = fs.readFileSync(file, 'utf8'), next = text.replace(from, to); if (next === text) throw new Error(`Nothing changed in ${name}`); fs.writeFileSync(file, next); },

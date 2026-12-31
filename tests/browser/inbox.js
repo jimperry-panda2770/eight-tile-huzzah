@@ -12,7 +12,7 @@ async function withInbox(site, answer) {
     });
   });
   await new Promise(done => server.listen(0, 'localhost', done)); servers.push(server); const inbox = `http://localhost:${server.address().port}`;
-  site.allow(inbox); site.edit('version.js', /inbox: '[^']*'/, `inbox: '${inbox}/exec'`); site.edit('index.html', /connect-src 'self'[^;]*/, `connect-src 'self' ${inbox}`); return got;
+  site.allow(inbox); site.edit('version.js', /inbox: '[^']*'/, `inbox: '${inbox}/exec'`); site.edit('index.html', /connect-src 'self'[^;]*/, `connect-src 'self' https://script.google.com https://script.googleusercontent.com ${inbox}`); return got;
 }
 const servers = [];
 test.afterEach(() => { for (const s of servers.splice(0)) { s.closeAllConnections(); s.close(); } });

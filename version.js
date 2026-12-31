@@ -14,7 +14,7 @@ self.APP = {
   // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The address of this game's own room script, for playing another person. See docs/rooms.md. With '' the game has no rooms.
-  rooms: '',
+  rooms: 'https://script.google.com/macros/s/AKfycbykxWShymKcwExbszun9coVFSpRojCwiLbRj6fLxElkPelUQDD5goyCwh8CMYWwxyAnHg/exec',
   // Every outside address this app may contact. It must match connect-src in index.html exactly.
   hosts: ['https://script.google.com', 'https://script.googleusercontent.com'],
 

@@ -413,7 +413,9 @@
   // Looks for news: every few seconds during someone's turn, and less often when nothing is happening.
   function soon(ms) { clearTimeout(checking); if (!APP.rooms || !state?.rooms.length) return; checking = setTimeout(news, ms ?? (lost ? Math.min(30000, 4000 * lost) : page !== 'game' ? 60000 : still < 45 ? 4000 : still < 120 ? 10000 : 30000)); }
   async function news() {
-    if (asking || document.hidden || (page === 'game' && !room)) return; if (drag) { soon(1000); return; } asking = true; let again;
+    if (asking || document.hidden || (page === 'game' && !room)) return; if (drag) { soon(1000); return; }
+    if (navigator.onLine === false) { if (room && lost < 2) { lost = 2; drawStatus(); } return; } // coming back online asks at once
+    asking = true; let again;
     try {
       const list = room ? [room] : page === 'home' ? state.rooms.filter(r => !r.gone && !(r.game.over && Date.now() - r.at > 3600000)) : [];
       for (const r of list) {
@@ -425,7 +427,7 @@
       again ??= mine() && room?.joined ? 20000 : undefined; // on your own turn, the only news is that they left
     } finally { asking = false; } soon(again);
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { still = 0; soon(50); } }); addEventListener('online', () => { lost = 0; soon(50); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { still = 0; soon(50); } }); addEventListener('online', () => { lost = 0; if (page === 'game' && room) drawStatus(); soon(50); });
 
   // A name first. Only the person you play sees it.
   function nameSheet(then) {
@@ -474,7 +476,7 @@
   }); };
   // A room link opens the game with the code filled in. The code comes out of the address before Back copies it.
   let invited = '';
-  function takeLink() { const c = Rooms.tidyCode(location.hash.slice(1)); if (!Rooms.CODE.test(c) || !APP.rooms) return; history.replaceState(history.state, '', location.pathname + location.search); invited = c; }
+  function takeLink() { const c = location.hash.slice(1).toUpperCase(); if (!Rooms.CODE.test(c) || !APP.rooms) return; history.replaceState(history.state, '', location.pathname + location.search); invited = c; }
   function fromLink() {
     takeLink(); const c = invited; invited = ''; if (!c || !state) return false; const r = state.rooms.find(x => x.code === c); close(); if (r) { room = r; openGame(); return true; } if (roomFull()) return true;
     named(() => joinSheet(c)); return true;
@@ -554,7 +556,7 @@
 
   /* ---------- Menu ---------- */
   ACTIONS.menu = () => { open('Menu', `<div class="menu">${self.Beta?.menu() ?? ''}${state ? row('book', 'Words and meanings', 'words') + row('gear', 'Settings', 'settings') : ''}${row('look', 'Colors and text size', 'look')}${row('save', 'Backup', 'backups')}${row('talk', 'Feedback', 'feedback')}${voting ? Vote.mark(row('talk', 'Vote on ideas', 'vote')) : ''}${row('share', 'Share', 'share')}${row('phone', 'Put it on your phone', 'install')}${row('news', 'What’s new', 'news')}${row('apps', 'More of our apps', 'apps')}${row('lock', 'Privacy', 'privacy')}${row('info', 'About this app', 'credits')}</div>`); allSafe(); };
-  ACTIONS.privacy = () => { open('Privacy', `<p>Your games against the computer, results and settings stay on this device. There is no account, no advertising and no tracking.</p>${APP.rooms ? '<p>If you play someone in a room, the name you typed, the board and both players’ tiles go to the game’s private storage, so the phones can share the game. The person you play sees your name. A random number shows which phone is yours. A room is cleared once both players leave, or after 14 days without a move.</p>' : ''}<p>${APP.inbox ? `If you send feedback, it includes your stars, your comment, the app’s version and, if you leave the box checked, what you were playing. A picture of the screen goes only if you tick its box. A random number shows which messages came from the same device. No name or email is sent.${voting ? ` ${Vote.privacy}` : ''}` : 'Nothing you do is sent anywhere.'}</p><p>Like any website, the company that hosts the app’s files can see that a device asked for them.</p><p>Clearing the browser’s data erases your game and results, so save a backup file if you want to keep them.</p>`); allSafe(); };
+  ACTIONS.privacy = () => { open('Privacy', `<p>Your games against the computer, results and settings stay on this device. There is no account, no advertising and no tracking.</p>${APP.rooms ? '<p>If you play someone in a room, the name you typed, the board and both players’ tiles go to the game’s private storage, so the phones can share the game. The person you play sees your name. A random number shows which phone is yours. A room is cleared once both players leave, or after 14 days without a move.</p>' : ''}<p>${APP.inbox ? `If you send feedback, it includes your stars, your comment, the app’s version and, if you leave the box checked, what you were playing. A picture of the screen goes only if you tick its box. A random number shows which messages came from the same device. No name or email is sent.${voting ? ` ${Vote.privacy}` : ''}` : 'Nothing you do is sent anywhere.'}</p><p>Like any website, the company that hosts the app’s files can see that a device asked for them.</p><p>Clearing the browser’s data erases your game and results, so save a backup file if you want to keep them.</p>${row('save', 'Backup', 'backups')}`); allSafe(); };
 
   /* ---------- Help and the first-use walkthrough ---------- */
   const demo = squares => `<span class="demo" aria-hidden="true">${[...squares].map(x => (x === ' ' ? '<i></i>' : /[A-Z]/.test(x) ? tileHtml(x) : `<i class="on">${x}</i>`)).join('')}</span>`;
