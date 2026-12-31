@@ -18,7 +18,7 @@ The full notices are in [licenses/scowl.txt](licenses/scowl.txt) and [licenses/w
 | `3` | Any other word | Hard. Easy and Medium use them only when they have nothing else |
 | `g` | Words for grown-ups | Only when **Family-friendly words only** is off |
 
-A player can always use any word that isn't marked `g`. Slurs are not in the file at all. The two-letter words were chosen by hand.
+A player can always use any word that isn't marked `g`. Slurs are not in the file at all. Words people use for themselves, such as gay, queer and trans, are ordinary words here. The two-letter words were chosen by hand.
 
 ## Changing them
 

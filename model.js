@@ -2,7 +2,7 @@
 /* What this app saves: the game being played, how the player likes to play, and their results.
    Raise "schema" every time the saved shape changes, and add a step to "migrations". Never edit an old step. */
 self.Model = (() => {
-  const SCHEMA = 2;
+  const SCHEMA = 3;
   const isObject = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const count = x => Number.isInteger(x) && x >= 0 && x < 1e7;
   const need = (good, why) => { if (!good) throw new Error(why); };
@@ -39,18 +39,19 @@ self.Model = (() => {
     if (value === null) return null;
     need(isObject(value), 'The game is unusable.');
     for (const name of ['level', 'length', 'frequency', 'mix']) need(CHOICES[name].includes(value[name]), `The game’s ${name} is unusable.`);
+    need(Object.hasOwn(Engine.BAGS, value.tiles), 'The game’s tiles are unusable.');
     need(Engine.LAYOUTS.includes(value.layout), 'The game’s layout is unusable.');
     need(new RegExp(`^[abcd.*]{${Engine.CELLS}}$`).test(value.bonus) && new RegExp(`^[A-Za-z.]{${Engine.CELLS}}$`).test(value.board), 'The board is unusable.');
     need(/^[A-Z?]*$/.test(value.bag) && Array.isArray(value.racks) && value.racks.length === 2 && value.racks.every(r => /^[A-Z?]{0,8}$/.test(r)), 'The tiles are unusable.');
     // Every one of the 88 tiles has to be somewhere, once. In a room, this phone only knows how many the bag and the other rack hold.
     if (hidden) need(/^\?*$/.test(value.bag + value.racks[1]) && (value.board.replace(/\./g, '') + value.bag + value.racks.join('')).length === 88, 'The tiles don’t add up.');
     const now = {}; for (const l of value.board.replace(/\./g, '').replace(/[a-z]/g, '?') + value.bag + value.racks.join('')) now[l] = (now[l] || 0) + 1;
-    need(hidden || Object.entries(Engine.TILES).every(([l, [, many]]) => now[l] === many), 'The tiles don’t add up.');
+    need(hidden || Object.entries(Engine.BAGS[value.tiles]).every(([l, many]) => now[l] === many), 'The tiles don’t add up.');
     need(Array.isArray(value.scores) && value.scores.length === 2 && value.scores.every(count), 'The scores are unusable.');
     need([0, 1].includes(value.turn) && count(value.quiet) && count(value.hints) && Array.isArray(value.log), 'The turn is unusable.');
     const over = value.over; need(over === null || (isObject(over) && ['out', 'quick', 'quiet'].includes(over.why) && [null, 0, 1].includes(over.winner) && [null, 0, 1].includes(over.out) && Array.isArray(over.left) && over.left.length === 2 && over.left.every(count)), 'The ending is unusable.');
     return {
-      level: value.level, length: value.length, layout: value.layout, frequency: value.frequency, mix: value.mix, family: value.family !== false, bonus: value.bonus, board: value.board, bag: value.bag,
+      tiles: value.tiles, level: value.level, length: value.length, layout: value.layout, frequency: value.frequency, mix: value.mix, family: value.family !== false, bonus: value.bonus, board: value.board, bag: value.bag,
       racks: [...value.racks], scores: [...value.scores], turn: value.turn, quiet: value.quiet, hints: value.hints, log: value.log.map(tidyLog),
       over: over && { why: over.why, winner: over.winner, out: over.out, left: [...over.left] }
     };
@@ -68,7 +69,9 @@ self.Model = (() => {
     schemaOf: value => value?.schema,
     migrations: {
       // 1.1.0 added playing people: a name, a random number that only the rooms see, and the rooms themselves.
-      2: old => ({ ...old, schema: 2, stats: { ...old.stats, people: [0, 0] }, name: '', player: '', rooms: [] })
+      2: old => ({ ...old, schema: 2, stats: { ...old.stats, people: [0, 0] }, name: '', player: '', rooms: [] }),
+      // 1.2.0 has more vowels. A game that was already started keeps the tiles it has.
+      3: old => ({ ...old, schema: 3, game: old.game && { ...old.game, tiles: 1 }, rooms: old.rooms.map(r => ({ ...r, game: { ...r.game, tiles: 1 } })) })
     },
     /* Checks everything, and builds a new clean object with only the parts we know. It throws when something is wrong. */
     tidy(value) {

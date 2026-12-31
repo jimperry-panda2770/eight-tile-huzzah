@@ -6,11 +6,14 @@
    A rack and the bag are strings too, with "?" for a blank tile. */
 self.Engine = (() => {
   const SIZE = 13, CELLS = SIZE * SIZE, CENTER = (CELLS - 1) / 2, RACK = 8, ALL_EIGHT = 50, QUICK = 250;
-  // letter: [points, how many]. 88 tiles, tuned for racks of 8 on this board.
+  // letter: [points, how many]. 88 tiles, 37 of them vowels, tuned for racks of 8 on this board.
   const TILES = {
-    A: [1, 7], B: [4, 2], C: [3, 3], D: [2, 4], E: [1, 10], F: [4, 2], G: [3, 2], H: [3, 3], I: [1, 7], J: [9, 1], K: [5, 1], L: [2, 4], M: [3, 2],
-    N: [1, 5], O: [1, 6], P: [4, 2], Q: [10, 1], R: [1, 5], S: [1, 4], T: [1, 5], U: [2, 3], V: [6, 1], W: [4, 2], X: [8, 1], Y: [4, 2], Z: [9, 1], '?': [0, 2]
+    A: [1, 8], B: [4, 2], C: [3, 2], D: [2, 3], E: [1, 11], F: [4, 2], G: [3, 2], H: [3, 2], I: [1, 7], J: [9, 1], K: [5, 1], L: [2, 3], M: [3, 2],
+    N: [1, 5], O: [1, 7], P: [4, 2], Q: [10, 1], R: [1, 5], S: [1, 4], T: [1, 5], U: [2, 4], V: [6, 1], W: [4, 2], X: [8, 1], Y: [4, 2], Z: [9, 1], '?': [0, 2]
   };
+  /* How many of each letter a game has. A game keeps the bag it started with, as "tiles": 1 is before 1.2.0, and 2 is now.
+     To change the mix again, add bag 3. Never change an old one, or games people have started stop adding up. */
+  const BAG = 2, now = Object.fromEntries(Object.entries(TILES).map(([l, [, many]]) => [l, many])), BAGS = { 1: { ...now, A: 7, C: 3, D: 4, E: 10, H: 3, L: 4, O: 6, U: 3 }, 2: now };
   const EMPTY = '.'.repeat(CELLS), A = 97;
   const points = letter => TILES[letter]?.[0] ?? 0; // a small letter is a blank tile, worth nothing
   const LETTER = { a: 2, b: 3 }, WORD = { c: 2, d: 3 };
@@ -228,7 +231,7 @@ self.Engine = (() => {
   function newGame({ level = 'easy', length = 'full', layout = 'scatter', frequency = 'standard', mix = 'balanced', family = true, bonus, first }, random = Math.random) {
     let bag = newBag(random); const racks = [bag.slice(0, RACK), bag.slice(RACK, RACK * 2)]; bag = bag.slice(RACK * 2);
     return {
-      level, length, layout, frequency, mix, family, bonus: bonus || bonusFor(layout, frequency, mix, random), board: EMPTY, bag,
+      tiles: BAG, level, length, layout, frequency, mix, family, bonus: bonus || bonusFor(layout, frequency, mix, random), board: EMPTY, bag,
       racks, scores: [0, 0], turn: first ?? below(2, random), first: 0, quiet: 0, log: [], hints: 0, over: null
     };
   }
@@ -265,7 +268,7 @@ self.Engine = (() => {
     return { ...game, scores, over: { why: out ? 'out' : quick ? 'quick' : 'quiet', left: quick && !out ? [0, 0] : left, out: out ? who : null, winner: scores[0] === scores[1] ? null : scores[0] > scores[1] ? 0 : 1 } };
   }
   // The tiles a player can't see: all 88, without the ones on the board and on their own rack.
-  const unseen = game => { const all = Object.fromEntries(Object.entries(TILES).map(([l, [, many]]) => [l, many])); for (const l of game.board.replace(/\./g, '') + game.racks[0]) all[l > 'Z' ? '?' : l]--; return all; };
+  const unseen = game => { const all = { ...BAGS[game.tiles] }; for (const l of game.board.replace(/\./g, '') + game.racks[0]) all[l > 'Z' ? '?' : l]--; return all; };
 
-  return { SIZE, CELLS, CENTER, RACK, ALL_EIGHT, QUICK, TILES, EMPTY, LAYOUTS, points, shuffle, bonusFor, readWords, levelOf, isWord, put, run, score, eachMove, think, hint, newGame, play, swap, pass, unseen };
+  return { SIZE, CELLS, CENTER, RACK, ALL_EIGHT, QUICK, TILES, BAG, BAGS, EMPTY, LAYOUTS, points, shuffle, bonusFor, readWords, levelOf, isWord, put, run, score, eachMove, think, hint, newGame, play, swap, pass, unseen };
 })();

@@ -5,10 +5,10 @@
 self.APP = {
   // Names the saved information on people's phones. Once the app is published, NEVER change it, or they lose sight of their game.
   id: 'eight-tile-huzzah',
-  name: 'Eight Tile Huzzah',
-  version: '1.1.0',
+  name: 'Eight Tile',
+  version: '1.2.0',
   // The template version this app was last matched with. The update-from-template skill changes it.
-  template: '1.3.2',
+  template: '1.3.3',
   url: 'https://jimperry-panda2770.github.io/eight-tile-huzzah/',
 
   // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
@@ -20,7 +20,7 @@ self.APP = {
 
   more: 'https://jimperry-panda2770.github.io/app-list/',
   share: true,
-  invite: 'Play Eight Tile Huzzah, a word game with eight tiles and a different board every time.',
+  invite: 'Play Eight Tile, a word game with eight tiles and a different board every time.',
   thanks: 'Words are from SCOWL by Kevin Atkinson. Most meanings are from WordNet 3.0, copyright 2006 by Princeton University. QR codes are drawn with QR Code Generator by Kazuhiko Arase, under the MIT License. The read aloud icon is by Microsoft, from Fluent System Icons, under the MIT License.',
 
   // Settings for the shared kit. Every one is explained in docs/kit.md. Functions, such as context(), go in app.js instead.
@@ -44,6 +44,18 @@ self.APP = {
   testing: true,
 
   notes: [
+    { version: '1.2.0', date: 'December 31, 2026', main: 'A new name, Eight Tile, and your current games on the first screen.', items: [
+      'The game is now called Eight Tile. Your games and results are all still here.',
+      'Current games on the first screen shows whose turn it is.',
+      'The room code is at the top of the game.',
+      'Try words on the board while you wait for the other player.',
+      'End a game early from the menu. It isn’t counted.',
+      'New games have more vowels. Games you’ve started keep their tiles.',
+      'The bag shows how many of each letter are left out of the total, such as 2/4.',
+      'When you run out of hints, you can change to no limit.',
+      'More words count, such as queer, trans, nonbinary and pansy.',
+      'Tap a short message to close it, or have it read aloud.'
+    ] },
     { version: '1.1.0', date: 'December 31, 2026', main: 'Play another person with a room code.', items: [
       'Tap Play someone, start a room, and send the code to another phone. A camera can read the square code too.',
       'Take turns right away, or over several days. A room stays open until 14 days after the last move.',

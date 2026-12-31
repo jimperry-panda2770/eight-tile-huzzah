@@ -4,12 +4,12 @@ const { test, expect, saved, playing } = require('./site.js'), samples = require
 const fs = require('node:fs'), path = require('node:path');
 const SECRETS = ['Zelda Quimby', '987 Marmalade Lane', '$482.17', 'DUCK42', 'zelda@example.com'], PHOTO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const none = (got, where) => { for (const s of SECRETS) for (const word of s.split(' ')) expect(got.words, `${where}: ${word}`).not.toContain(word); expect(got.photos, `${where}: photos`).toBe(0); expect(got.shot, `${where}: a picture was made`).toMatch(/^data:image\/jpeg/); };
-async function start(page, site) { await watch(page); const got = await withInbox(site); await site.open(page, { [site.key]: samples[2] }); return got; }
+async function start(page, site) { await watch(page); const got = await withInbox(site); await site.open(page, { [site.key]: samples[3] }); return got; }
 
 // Every action that opens a screen, with words that should show. A new action has to be added to one of these two lists, or this test fails.
 const SCREENS = { menu: 'Menu', help: 'Help', walk: 'Welcome', privacy: 'Privacy', backups: 'Backup', look: 'Colors and text size', credits: 'About this app', news: 'What’s new', install: 'Put it on your phone', share: 'Share this app', words: 'Words', settings: 'Settings', boards: 'Board', results: 'Your results', swap: 'Swap tiles', tilesleft: 'Tiles you can’t see', ending: '', newgame: '', erase: '', setaside: '', tasks: '', vote: '', beta: '', betanew: '' };
 const NOT_SCREENS = ['read', 'feedback', 'close', 'askyes', 'grown', 'sharelink', 'installnow', 'apps', 'later', 'reload', 'update', 'check', 'taskdone', 'tasklater', 'saveraw', 'backup', 'bringback', 'walkto', 'home', 'resume', 'again', 'sameboard', 'shuffle', 'undo', 'play', 'hint', 'doswap', 'dopass', 'meaning', 'sayword', 'betagood', 'betabad',
-  'people', 'rename', 'openroom', 'startroom', 'joinroom', 'room', 'invite', 'leaveroom']; // rooms.spec.js checks these, with two phones
+  'people', 'current', 'endgame', 'rename', 'openroom', 'startroom', 'joinroom', 'room', 'invite', 'leaveroom']; // rooms.spec.js checks these, with two phones
 
 // The only thing anyone types here is a word to look up. In a sheet, it stays covered.
 test('no screen shows a made-up private detail in the picture', async ({ page, site }) => {

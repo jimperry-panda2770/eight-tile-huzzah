@@ -22,7 +22,8 @@ Two phones share a game through a small Google Apps Script. The script keeps the
 1. Change `server/rooms.js` or `engine.js`, then run `npm run checks`.
 2. Run `node scripts/build-rooms.js rooms-built.gs`. Don't commit that file.
 3. With Jim's yes, paste it over `Code.gs` in the Apps Script project and save.
-4. **Deploy**, then **Manage deployments**, then edit, then **New version**. Keep the same deployment, so the address stays the same.
+4. Update the script **before** the app when the app needs the change. Version 1.1.0 of the app works with version 2 of the script.
+5. **Deploy**, then **Manage deployments**, then edit, then **New version**. Keep the same deployment, so the address stays the same.
 
 Older copies of the app stay on phones for a while. The script has to keep understanding their messages.
 

@@ -3,15 +3,29 @@
 // Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
+  '1.2.0': [
+    ['name', 'Look at the first screen, and at the icon if you installed the game.', 'The big letters spell EIGHT TILE. The icon may take a day or two to say <b>Eight Tile</b>.'],
+    ['kept', 'Open a game or <b>Your results</b> from before this version.', 'Everything is just as you left it.'],
+    ['current', 'Start or join a room, then tap the house to go to the first screen.', '<b>Current games</b> shows, and says whose turn it is. Tap it to see each room code, who you’re playing and the score.'],
+    ['code', 'Open a game in a room.', 'The room code is at the top. Tapping it shows the link and square code, or who you’re playing.'],
+    ['early', 'In a room, put tiles on the board while the other player takes their turn. Try it again with tiles where they’re about to play.', 'Your word shows its score, and stays until your turn. If they use one of your squares, your tiles go back to your rack and a message says so.'],
+    ['end-computer', 'Play a turn against the computer. Tap <b>Menu</b>, then <b>End this game</b>, then <b>End it</b>.', 'You’re back at the first screen, and <b>Your results</b> hasn’t changed.'],
+    ['end-room', 'In a room, tap <b>Menu</b>, then <b>End this game</b>, then <b>End it</b>.', 'The other phone says you ended the game. It isn’t counted on either phone.'],
+    ['vowels', 'Start a new game and play a few turns.', 'You’re stuck without vowels less often.'],
+    ['bag', 'Tap the bag at the top.', 'Letters show a count such as 2/4.'],
+    ['hints', 'In <b>Settings</b>, choose <b>3</b> hints. Use all three in a game, then tap <b>Hint</b> again.', 'It offers <b>No limit</b>, and gives you another hint when you choose it.'],
+    ['words', 'Tap <b>Menu</b>, then <b>Words and meanings</b>. Look up queer, pansy and nonbinary.', 'Each one is in the list, with a meaning.'],
+    ['message', 'In a room, tap <b>Play</b> when it isn’t your turn. Tap the message that shows.', 'It closes, and nothing behind it is pressed. The letter A with sound waves reads it to you.']
+  ],
   '1.1.0': [
     ['room-start', 'On the first screen, tap <b>Play someone</b>, then <b>Start a new room</b>. Type a nickname if it asks.', 'A board opens, and a code such as PANDA42 shows with a square code and <b>Send the link</b>.'],
     ['room-join', 'On a second phone, tap <b>Play someone</b>, then <b>Join with a code</b>, and type the code.', 'Both phones show the same board, with each other’s names at the top.'],
     ['room-camera', 'Start another room, and point the second phone’s camera at the square code.', 'The game opens there with the code filled in.'],
     ['room-turns', 'Take a few turns on both phones.', 'Each word shows on the other phone within a few seconds, and it says whose turn it is.'],
-    ['room-away', 'Play a word, then close the game on both phones. Open it again later.', '<b>Play someone</b> says <b>Your turn</b> on the phone whose turn it is. The game is just as you left it.'],
+    ['room-away', 'Play a word, then close the game on both phones. Open it again later.', '<b>Current games</b> says <b>Your turn</b> on the phone whose turn it is. The game is just as you left it.'],
     ['room-signal', 'When it’s your turn in a room, turn on airplane mode, put down a word and tap <b>Play</b>. Then turn it off and tap <b>Play</b> again.', 'First it says the turn didn’t send, and your tiles stay where they are. Then it sends once.'],
     ['room-again', 'Finish a <b>Quick</b> game in a room, then tap <b>Play again</b>.', 'Both phones get a new board. The player who went second goes first.'],
-    ['room-leave', 'In a room, tap the button with two people, then <b>Leave the room</b>.', 'The other phone says you left.'],
+    ['room-leave', 'In a room, tap the room code at the top, then <b>End this game</b>, then <b>End it</b>.', 'The other phone says you ended the game.'],
     ['room-computer', 'With a room open, play the computer from the first screen.', 'Both games are kept, and neither changes the other.'],
     ['room-update', 'If you had a game or results before this version, look for them.', '<b>Keep playing</b> and <b>Your results</b> are just as they were.']
   ],

@@ -1,10 +1,10 @@
-/* The room script for Eight Tile Huzzah. It runs in Google Apps Script, bound to its own private Sheet, never on anyone's phone.
+/* The room script for Eight Tile. It runs in Google Apps Script, bound to its own private Sheet, never on anyone's phone.
    It holds the bag and both racks, so neither phone is ever sent the other player's letters.
    "node scripts/build-rooms.js" puts engine.js in front of this file and makes the whole script. See docs/rooms.md.
    @OnlyCurrentDoc */
 /* global Engine, SpreadsheetApp, ContentService, CacheService, LockService, PropertiesService, Utilities */
 /* exported doGet, doPost, setup */
-var VERSION = 1, HEAD = ['Code', 'Last move', 'Room'], DAY = 86400000;
+var VERSION = 2, HEAD = ['Code', 'Last move', 'Room'], DAY = 86400000;
 var MAX = { body: 4000, rooms: 400, perDay: 150, wrong: 300, days: 14 };
 var WORDS = 'ACORN APPLE BADGER BAKER BEACH BERRY BIRCH BREEZE BRIDGE BUNNY CABIN CAMEL CANDLE CANOE CASTLE CEDAR CHERRY CLOUD CLOVER COMET COOKIE CORAL CRAYON DAISY DOLPHIN DUCK EAGLE FALCON FERN FIDDLE FOREST FOX GARDEN GINGER GLOBE GOOSE GRAPE HARBOR HAZEL HONEY IGLOO ISLAND JELLY KAYAK KITE KOALA LADDER LEMON LILY LLAMA MAPLE MARBLE MEADOW MELON MITTEN MOON MUFFIN NUTMEG OAK OCEAN OLIVE ORANGE OTTER PANDA PARROT PEACH PEAR PEPPER PIANO PICKLE PILLOW PLUM POND PUFFIN PUPPY QUILT RABBIT RAVEN RIVER ROBIN ROCKET SADDLE SAIL SEAL SHELL SPARROW SPOON SQUASH STAR STONE SUNNY SWAN TEAPOT TIGER TOAST TRAIN TULIP TURTLE VIOLIN WAFFLE WAGON WALNUT WHALE WILLOW WINDOW YARN ZEBRA'.split(' ');
 
@@ -14,7 +14,7 @@ function setup() {
   tab.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold'); tab.setFrozenRows(1); tab.getRange(2, 1, tab.getMaxRows() - 1, 3).setNumberFormat('@');
   return 'Ready';
 }
-function doGet() { return out({ ok: true, name: 'Eight Tile Huzzah Rooms', version: VERSION }); }
+function doGet() { return out({ ok: true, name: 'Eight Tile Rooms', version: VERSION }); }
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function no(error) { return { ok: false, error: error }; }
 
@@ -66,7 +66,8 @@ function view(room, me) {
   return {
     ok: true, code: room.code, rev: room.rev, round: room.round, joined: !!room.people[1], name: room.people[me].name, other: room.people[you] ? room.people[you].name : '', gone: room.gone === undefined ? null : swapTo(room.gone),
     game: {
-      level: 'easy', length: g.length, layout: g.layout, frequency: g.frequency, mix: g.mix, family: g.family, bonus: g.bonus, board: g.board, bag: g.bag.length, rack: g.racks[me], theirs: g.racks[you].length,
+      tiles: g.tiles || 1, level: 'easy', length: g.length, // rooms from before 1.2.0 have the first bag
+      layout: g.layout, frequency: g.frequency, mix: g.mix, family: g.family, bonus: g.bonus, board: g.board, bag: g.bag.length, rack: g.racks[me], theirs: g.racks[you].length,
       scores: [g.scores[me], g.scores[you]], turn: swapTo(g.turn), quiet: g.quiet, log: g.log.map(function (e) { return Object.assign({}, e, { who: swapTo(e.who) }); }),
       over: g.over && { why: g.over.why, winner: swapTo(g.over.winner), out: swapTo(g.over.out), left: [g.over.left[me], g.over.left[you]] }
     }

@@ -68,7 +68,7 @@ main .btn.main { background: var(--acc); color: var(--accI); }
 /* ---------- Home ---------- */
 .home { gap: .8rem; padding-top: .8rem; }
 .hero { display: grid; justify-items: center; gap: .35rem; text-align: center; }
-.hero .word { display: flex; gap: .3rem; font-size: min(9.5vw, 2.6rem); }
+.hero .word { display: flex; gap: .55em; font-size: min(6.9vw, 2.3rem); } .hero .word > span { display: flex; gap: .1em; }
 .hero .word .tile { width: 1.32em; height: 1.32em; }
 .hero h1 { font-size: 1.15rem; }
 .pick { display: grid; gap: .25rem; margin: 0; padding: 0; border: 0; }
@@ -161,7 +161,7 @@ body.playing { overflow-x: hidden; }
 #ksheet .meaning { padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 12px; display: grid; gap: .15rem; }
 #ksheet .meaning .top { display: flex; align-items: center; gap: .5rem; }
 #ksheet .meaning h3 { flex: 1; margin: 0; letter-spacing: .03em; }
-#ksheet .left { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr)); gap: .35rem; }
+#ksheet .left { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.9rem, 1fr)); gap: .35rem; }
 #ksheet .left li { display: flex; align-items: center; gap: .35rem; font-weight: 700; }
 #ksheet .left .tile { width: 2rem; height: 2rem; font-size: 1.15rem; }
 #ksheet .left li.none { opacity: .55; }
@@ -175,19 +175,27 @@ body.playing { overflow-x: hidden; }
 #ksheet .final { display: flex; justify-content: space-around; text-align: center; font-size: 1.05rem; } #ksheet .final b { display: block; font-size: 2.4rem; line-height: 1.1; }
 #ksheet #lookup { display: flex; gap: .5rem; } #ksheet #lookup input { flex: 1; min-height: 3rem; padding: .4rem .8rem; border: 2px solid var(--edge); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: max(1em, 16px); } #ksheet #lookup .btn { width: auto; }
 
+/* Going back to a game, and the room code at the top */
+.home .going { display: flex; gap: .5rem; } .home .going .btn { flex: 1 1 0; min-width: 0; padding-inline: .5rem; font-size: min(1.0625rem, 4.4vw); gap: min(.5rem, 1.6vw); } .home .going .btn > span { display: grid; line-height: 1.15; text-align: left; } .home .going small { font-size: .85em; font-weight: 400; }
+header.top .code.code { display: block; width: auto; min-width: 0; max-width: 100%; height: 44px; padding: 0 .15rem; text-align: left; font: inherit; font-size: min(1.1rem, 4.2vw); line-height: 1.1; overflow: hidden; } header.top .code span { white-space: nowrap; } header.top .code small { display: block; font-size: .7em; font-weight: 400; }
+.game .tools .go.wait { background: var(--card); color: var(--acc); }
+#ksheet .left li > span:last-child { white-space: nowrap; }
+#ksheet .left i { font-style: normal; opacity: .7; }
+/* On a phone, a short message shows over the scores, so it never covers the tiles or the buttons. */
+@media not all and (min-aspect-ratio: 1/1) { body.playing #ktoast { top: calc(var(--top, 4.2rem) + .2rem); bottom: auto; } }
+
 /* Playing a person */
 .home .duo .btn { padding-inline: .4rem; font-size: min(1.0625rem, 4.4vw); gap: min(.5rem, 1.6vw); } .home .duo .ico { width: min(1.6rem, 6vw); height: min(1.6rem, 6vw); }
-.home [data-do=people] { position: relative; } .home [data-do=people] span { display: grid; line-height: 1.15; } .home [data-do=people] small { font-size: .85em; color: var(--sel); }
 #ksheet .people { display: grid; gap: .4rem; }
-#ksheet .people .btn { display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100%; text-align: left; }
-#ksheet .people span { display: grid; } #ksheet .people small { font-weight: 400; } #ksheet .people em { flex: none; font-style: normal; }
+#ksheet .people .btn { display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100%; padding: .5rem .8rem; line-height: 1.25; text-align: left; } #ksheet .people .btn.line small { color: inherit; }
+#ksheet .people span { display: grid; } #ksheet .people small { font-weight: 400; } #ksheet .people em { flex: none; display: grid; text-align: right; font-style: normal; } #ksheet .people .go { border-width: 3px; border-color: var(--go); background: var(--go); color: var(--on); }
 #ksheet .roomqr { display: block; width: min(100%, 14rem); margin: 0 auto; border-radius: 10px; }
 
 /* Large text on a small phone: the words around the board stop growing where they would push it off the screen */
 header.top > b { font-size: min(1.15rem, 5.6vw); overflow-wrap: normal; }
 .playing header.top > b { font-size: min(1.15rem, 5vw); line-height: 1.1; }
 header.top button { width: min(2.9rem, 13vw); height: min(2.9rem, 13vw); }
-.playing header.top { padding-block: calc(.3rem + env(safe-area-inset-top)) .3rem; }
+.playing header.top { padding-block: calc(.3rem + env(safe-area-inset-top)) .3rem; padding-inline: .35rem; }
 .playing header.top button { width: 44px; height: 44px; }
 .game .scores > * { min-height: min(2.8rem, 48px); }
 .game .bag, .game .clock { font-size: min(1.0625rem, 4.6vw); padding-inline: min(.5rem, 1.8vw); }
