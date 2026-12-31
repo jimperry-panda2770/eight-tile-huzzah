@@ -14,7 +14,7 @@ APP.tests = {
     ['blank', 'When you get a blank tile, put it on the board.', 'It asks which letter you want. The tile is paler, and is worth 0.'],
     ['tools', 'Try <b>Shuffle</b>, <b>Undo</b>, <b>Swap</b> and <b>Hint</b>.', 'Each does what it says. Swap uses your turn. The number on Hint goes down.'],
     ['boards', 'On the first screen, tap the board choice and try each layout, with <b>Light</b> and <b>Loaded</b>.', 'The small pictures change, and your next game uses the one you chose.'],
-    ['quick', 'Play a <b>Quick</b> game to the end.', 'It ends when someone has 150 and you’ve both had the same number of turns.'],
+    ['quick', 'Play a <b>Quick</b> game to the end.', 'It ends when someone has 250 and you’ve both had the same number of turns.'],
     ['keep', 'Partway through a game, close the app completely and open it again.', '<b>Keep playing</b> brings your game back just as it was.'],
     ['results', 'Finish a game, then tap <b>Your results</b> on the first screen.', 'The game is counted.'],
     ['back-button', 'During a game, press your phone’s Back button.', 'It goes to the first screen, and your game is kept.'],

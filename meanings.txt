@@ -16978,6 +16978,7 @@ constructing =construct
 construction nthe act of constructing something
 constructions =construction
 constructive aconstructing or tending to construct or improve or promote development
+constructor nsomeone who contracts for and supervises construction
 constructors =constructor
 constructs =construct
 construe vmake sense of
@@ -18440,14 +18441,12 @@ crannies =cranny
 cranny na long narrow depression in a surface
 crape nsmall very thin pancake
 crapes =crape
-crapped =crap
 crapper na plumbing fixture for defecation and urination
 crappers =crapper
 crappie nsmall sunfishes of the genus Pomoxis of central United States rivers
 crappier =crappy
 crappies =crappy
 crappiest =crappy
-crapping =crap
 crappy avery bad
 craps nexpressions used when when two dice are thrown and both come up showing one spot
 crapshoot na risky and uncertain venture
@@ -24250,8 +24249,6 @@ doubtless rwithout doubt
 doubtlessly rwithout doubt
 doubtlessness =doubtless
 doubts =doubt
-douched =douche
-douching =douche
 dough na flour mixture stiff enough to knead or roll
 doughboy nan American infantryman in World War I
 doughier =doughy
@@ -46099,7 +46096,6 @@ lushes =lush
 lushest =lush
 lushly =lush
 lushness nthe property of being lush and abundant and a pleasure to the senses
-lusted =lust
 luster na quality that outshines the usual
 lustering =luster
 lusterless alacking brilliance or vitality
@@ -46110,7 +46106,6 @@ lustier =lusty
 lustiest =lusty
 lustily rin a healthy manner
 lustiness nthe property of being strong and healthy in constitution
-lusting =lust
 lustrate vpurify by means of a ritual
 lustrated =lustrate
 lustrates =lustrate
@@ -56618,8 +56613,6 @@ perverseness ndeliberate and stubborn unruliness and resistance to guidance or d
 perversion na curve that reverses the direction of something
 perversions =perversion
 perversity ndeliberate and stubborn unruliness and resistance to guidance or discipline
-perverted =pervert
-perverting =pervert
 pervious aadmitting of passage or entrance
 perviously =pervious
 perviousness nthe quality of being penetrable
@@ -61353,8 +61346,6 @@ pusillanimity ncontemptible fearfulness
 pusillanimous alacking in courage and manly strength and resolution
 puss ninformal terms referring to a domestic cat
 pusses =puss
-pussier =pussy
-pussiest =pussy
 pussycat na person who is regarded as easygoing and agreeable
 pussycats =pussycat
 pussyfoot vto go stealthily or furtively
@@ -69622,10 +69613,8 @@ shirtwaists =shirtwaist
 shirty aill-tempered or annoyed
 shithead na stupid person
 shitheads =shithead
-shitted =shit
 shittier =shitty
 shittiest =shitty
-shitting =shit
 shitty avery bad
 shitwork ntrivial, unrewarding, tedious, dirty, and disagreeable chores
 shiv na knife used as a weapon

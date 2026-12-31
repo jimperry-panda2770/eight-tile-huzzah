@@ -5,7 +5,7 @@
    A board is a string of 169 letters, read left to right. "." is empty, "A" is a tile, and "a" is a blank tile used as an A.
    A rack and the bag are strings too, with "?" for a blank tile. */
 self.Engine = (() => {
-  const SIZE = 13, CELLS = SIZE * SIZE, CENTER = (CELLS - 1) / 2, RACK = 8, ALL_EIGHT = 50, QUICK = 150;
+  const SIZE = 13, CELLS = SIZE * SIZE, CENTER = (CELLS - 1) / 2, RACK = 8, ALL_EIGHT = 50, QUICK = 250;
   // letter: [points, how many]. 88 tiles, tuned for racks of 8 on this board.
   const TILES = {
     A: [1, 7], B: [4, 2], C: [3, 3], D: [2, 4], E: [1, 10], F: [4, 2], G: [3, 2], H: [3, 3], I: [1, 7], J: [9, 1], K: [5, 1], L: [2, 4], M: [3, 2],
@@ -253,7 +253,7 @@ self.Engine = (() => {
   const pass = game => ({ game: finish({ ...game, quiet: game.quiet + 1, log: [...game.log, { who: game.turn, type: 'pass' }] }) });
 
   /* The game ends when someone uses their last tile and the bag is empty, or after four turns in a row with no points.
-     A quick game ends once someone has 150 and both have had the same number of turns. */
+     A quick game ends once someone has 250 and both have had the same number of turns. */
   function finish(game) {
     const who = game.turn, out = !game.bag && !game.racks[who], turns = [0, 1].map(p => game.log.filter(e => e.who === p).length);
     const quick = game.length === 'quick' && Math.max(...game.scores) >= QUICK && turns[0] === turns[1];

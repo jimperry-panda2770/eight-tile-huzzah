@@ -22,8 +22,9 @@ There is no build, so "production build" means: serve the real files in a folder
 
 | File | Covers |
 | --- | --- |
-| `app.spec.js` | Using the app, help, walkthrough, colors, keyboard, touch |
-| `data.spec.js` | Old lists upgraded, damage, backups, two windows, full storage |
+| `app.spec.js` | Playing from the first screen to the end, help, walkthrough, colors, keyboard |
+| `drag.spec.js` | Dragging with a finger, and spelling with the arrow |
+| `data.spec.js` | Damage, backups, two windows, full storage |
 | `kit.spec.js`, `working.spec.js`, `saves.spec.js` | The shared kit and its settings, feedback, read aloud, tester checklist |
 | `feedback.spec.js`, `back.spec.js` | Feedback on top of any screen, the stars, the picture, voting, and the phone's Back button |
 | `idb.spec.js` | The optional IndexedDB file |
@@ -37,9 +38,11 @@ The tests run in **Chromium**, the engine inside Chrome and Edge. It is the only
 
 Firefox and Safari aren't tested, so they may break without anyone noticing. That includes every iPhone and iPad. If someone in the family uses an app there, try it by hand before a release.
 
-## For a new app
+## Tests for the rules
 
-Tests about the example list have to be replaced: `app.spec.js`, `tests/unit/samples.js`, and the parts of the data, offline, update and layout tests that mention "My list" or its items. Keep the idea of each test. `tests/browser/site.js` helps: `site.open()` starts the app, `site.publish('1.1.0')` releases a pretend update, and `site.broken.add('app.js')` makes a download fail.
+`tests/unit/engine.test.js` plays whole games, and compares the move finder with a slow search of every word in every place. `model.test.js` covers what this game saves. `data.test.js` uses the template's small list app (`list-model.js`), because it has older saved shapes to upgrade and this game doesn't yet.
+
+`tests/browser/site.js` helps: `site.open()` starts the app, `playing()` carries on with a saved game, `site.publish('1.1.0')` releases a pretend update, and `site.broken.add('app.js')` makes a download fail.
 
 ## What automatic tests can't show
 

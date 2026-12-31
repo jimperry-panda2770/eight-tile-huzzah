@@ -6,7 +6,7 @@
   const main = $('#app'), voting = !!APP.inbox && typeof Vote === 'object';
   let loaded = data.load(), state = loaded.state;
 
-  const LEVEL = { easy: 'Easy', medium: 'Medium', hard: 'Hard' }, LENGTH = { full: 'Full game', quick: 'Quick, to 150' };
+  const LEVEL = { easy: 'Easy', medium: 'Medium', hard: 'Hard' }, LENGTH = { full: 'Full game', quick: 'Quick, to 250' };
   const LAYOUT = { starburst: 'Starburst', diamond: 'Diamond', pinwheel: 'Pinwheel', rings: 'Rings', crossroads: 'Crossroads', scatter: 'Scatter' };
   const FREQUENCY = { light: 'Light', standard: 'Standard', loaded: 'Loaded' }, MIX = { balanced: 'Balanced', letters: 'More letters', words: 'More words' };
   const HINTS = { 0: 'None', 3: '3', 6: '6', 99: 'No limit' }, TIMER = { 0: 'Off', 60: '1 min', 120: '2 min', 180: '3 min', 300: '5 min' };
@@ -59,7 +59,7 @@
   const CLICK = [[520, 0.06]], GOOD = [[523, 0.12], [659, 0.16]], NO = [[196, 0.2]], THEIRS = [[392, 0.12], [330, 0.14]], FANFARE = [[523, 0.14], [659, 0.14], [784, 0.14], [1047, 0.4]];
 
   /* ---------- Pieces of the screen ---------- */
-  const tileHtml = (letter, extra = '', tag = 'span', more = '') => { const blank = letter === '?' || letter > 'Z'; return `<${tag} class="tile${blank ? ' blank' : ''}${extra}"${more}><b>${letter === '?' ? '' : letter.toUpperCase()}</b>${letter === '?' ? '' : `<small aria-hidden="true">${Engine.points(letter)}</small>`}</${tag}>`; };
+  const tileHtml = (letter, extra = '', tag = 'span', more = '') => { const blank = letter === '?' || letter > 'Z'; return `<${tag} class="tile${blank ? ' blank' : ''}${extra}"${more}><b>${letter === '?' ? '' : letter.toUpperCase()}</b>${letter === '?' ? '' : ` <small aria-hidden="true">${Engine.points(letter)}</small>`}</${tag}>`; };
   const letterName = l => (l === '?' ? 'Blank tile' : `${l.toUpperCase()}, ${Engine.points(l)} ${Engine.points(l) === 1 ? 'point' : 'points'}`);
   const minis = new Map();
   function mini(layout, frequency, mix) { // a small picture of a layout
@@ -133,7 +133,7 @@
   /* ---------- The game screen ---------- */
   function drawGame() {
     clearDrag();
-    main.innerHTML = `${header()}<main id="main" class="game" data-safe><h1 class="sr" tabindex="-1">Game</h1><div class="arena"><div class="board" role="grid" aria-label="Board"></div></div><div class="scores"></div><div class="status" role="status" aria-live="polite"></div><div class="rack" role="group" aria-label="Your tiles"></div><div class="tools" role="group" aria-label="Actions"></div></main>`;
+    main.innerHTML = `${header()}<main id="main" class="game" data-safe><h1 class="sr" tabindex="-1">Game</h1><div class="arena"><div class="board" role="group" aria-label="Board"></div></div><div class="scores"></div><div class="status" role="status" aria-live="polite"></div><div class="rack" role="group" aria-label="Your tiles"></div><div class="tools" role="group" aria-label="Actions"></div></main>`;
     // On a phone the scores come first. The order in the page stays the same, so wide screens can put the board beside them.
     if (!wide.matches) $('.game').insertBefore($('.scores'), $('.arena'));
     const board = $('.board'); board.innerHTML = Array.from({ length: Engine.CELLS }, (_, i) => `<button class="cell" type="button" data-cell="${i}" tabindex="-1"></button>`).join('');
@@ -142,7 +142,7 @@
   const wide = matchMedia('(min-aspect-ratio: 1/1) and (min-width: 40rem)');
   wide.addEventListener('change', () => { if (page === 'game') { drawGame(); } });
   function size() { const head = $('header.top'); if (head) document.documentElement.style.setProperty('--top', `${head.offsetHeight + ($('#update').offsetHeight || 0)}px`); }
-  addEventListener('resize', size); APP.resized = size;
+  addEventListener('resize', size); APP.resized = size; new ResizeObserver(size).observe($('#update')); // an update message takes some of the room
   const drawAll = () => { if (page !== 'game') return; drawScores(); drawBoard(); drawRack(); drawTools(); drawStatus(); };
 
   function drawScores() {
@@ -153,14 +153,14 @@
   function drawBoard() {
     const g = game(), after = new Map(placed.map(p => [p.cell, p.letter])), theirs = g.log.at(-1)?.type === 'play' ? new Set(g.log.at(-1).cells) : new Set();
     document.querySelectorAll('.cell').forEach((cell, i) => {
-      const letter = g.board[i], mineNow = after.get(i), kind = g.bonus[i], where = `Row ${Math.floor(i / 13) + 1}, column ${i % 13 + 1}`; let look = 'cell', inside = '', name = where;
-      if (mineNow) { inside = tileHtml(mineNow, ' fresh'); name += `, ${letterName(mineNow)}, not played yet`; } else if (letter !== '.') { inside = tileHtml(letter, theirs.has(i) ? ' last' : ''); name += `, ${letterName(letter)}`; } else {
-        look += kind === '*' ? ' s' : kind === '.' ? '' : ` ${kind}`; inside = KIND[kind]?.[0] || ''; name += KIND[kind] ? `, ${KIND[kind][1]}` : ', empty';
+      const letter = g.board[i], mineNow = after.get(i), kind = g.bonus[i], where = `Row ${Math.floor(i / 13) + 1}, column ${i % 13 + 1}`; let look = 'cell', inside = '', name = '';
+      if (mineNow) { inside = tileHtml(mineNow, ' fresh'); name = `${letterName(mineNow)}, not played yet`; } else if (letter !== '.') { inside = tileHtml(letter, theirs.has(i) ? ' last' : ''); name = letterName(letter); } else {
+        look += kind === '*' ? ' s' : kind === '.' ? '' : ` ${kind}`; inside = kind === '*' ? '<span aria-hidden="true">★</span>' : KIND[kind]?.[0] || ''; name = kind === '*' ? 'Star' : KIND[kind] ? KIND[kind].join(', ') : 'Empty';
         if (tip?.some(t => t[0] === i)) { look += ' tip'; name += ', hint'; }
-        if (cursor?.cell === i) { look += ' at'; inside = cursor.across ? '→' : '↓'; name += `, typing ${cursor.across ? 'across' : 'down'}`; }
+        if (cursor?.cell === i) { look += ' at'; inside = `<span aria-hidden="true">${cursor.across ? '→' : '↓'}</span>`; name = `Spelling ${cursor.across ? 'across' : 'down'} from here`; }
       }
       if (cell.className !== look) cell.className = look; if (cell.dataset.in !== inside) { cell.innerHTML = inside; cell.dataset.in = inside; }
-      cell.setAttribute('aria-label', name); cell.tabIndex = i === focus ? 0 : -1;
+      cell.setAttribute('aria-label', `${name}. ${where}`); cell.tabIndex = i === focus ? 0 : -1;
     });
   }
   function drawRack() {
@@ -375,7 +375,7 @@
   /* ---------- Sheets about the game ---------- */
   ACTIONS.ending = () => {
     const g = game(), o = g?.over; if (!o) return; const top = g.log.filter(e => !e.who && e.type === 'play').flatMap(e => e.words).reduce((b, w) => (!b || w[1] > b[1] ? w : b), null);
-    const why = { out: `${o.out === 0 ? 'You' : 'The computer'} used the last tile, and got the points left on the other rack.`, quick: 'Someone reached 150.', quiet: 'Nobody scored for four turns, so points for tiles left over were taken away.' }[o.why];
+    const why = { out: `${o.out === 0 ? 'You' : 'The computer'} used the last tile, and got the points left on the other rack.`, quick: 'Someone reached 250.', quiet: 'Nobody scored for four turns, so points for tiles left over were taken away.' }[o.why];
     open(o.winner === 0 ? 'Huzzah! You won!' : o.winner === 1 ? 'The computer won' : 'It’s a tie', `<div class="final"><div><b>${g.scores[0]}</b>You</div><div><b>${g.scores[1]}</b>${LEVEL[g.level]} computer</div></div><p>${why}</p>${top ? `<p>Your best word was <b>${esc(top[0])}</b>, for ${top[1]}.</p>` : ''}<button class="btn main" type="button" data-do="again">Play again</button><button class="btn" type="button" data-do="sameboard">Same board again</button><button class="btn" type="button" data-do="words">Words from this game</button>`, 'See the board'); allSafe();
   };
   ACTIONS.words = () => {
@@ -459,7 +459,7 @@
     ['If a word isn’t in the list', ['You lose nothing. Take your tiles back and try something else. The list has about 106,000 American English words. Names, abbreviations and hurtful words are left out.', 'Family-friendly words only is on until you turn it off in <b>Settings</b>.']],
     ['Swap or pass', ['Tap <b>Swap</b> and choose the tiles you don’t want. It uses your turn. You can pass from there, too.']],
     ['Hints', ['The first tap marks the tiles and squares to use. Tap <b>Hint</b> again to put them down for you. Each hint counts once. Choose how many you get in <b>Settings</b>.']],
-    ['How a game ends', ['<b>Full game</b>: when the bag is empty and someone uses their last tile. They also get the points left on the other rack, and the other player loses those.', '<b>Quick</b>: when someone has 150 and you’ve both had the same number of turns.', 'Any game also ends after four turns in a row with no points.']],
+    ['How a game ends', ['<b>Full game</b>: when the bag is empty and someone uses their last tile. They also get the points left on the other rack, and the other player loses those.', '<b>Quick</b>: when someone has 250 and you’ve both had the same number of turns.', 'Any game also ends after four turns in a row with no points.']],
     ['Boards and bonus squares', ['On the first screen, tap the board to choose a layout, how many bonus squares there are, and whether they help letters or words more. <b>Surprise me</b> picks a layout for you.', 'After a game, <b>Same board again</b> keeps the same squares.']],
     ['The computer player', ['<b>Easy</b> uses common words and modest scores. <b>Medium</b> knows more words. <b>Hard</b> looks for the best play it can find. It never sees your tiles.']],
     ['What words mean', ['Tap a word on the board. Or tap <b>Menu</b>, then <b>Words and meanings</b>, to look one up. Some unusual words have no meaning here.']],

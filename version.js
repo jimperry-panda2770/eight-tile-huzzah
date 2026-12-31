@@ -45,7 +45,7 @@ self.APP = {
       'Play a word game against the computer, with eight tiles and 50 extra points for using them all.',
       'Six board layouts. Scatter is different every time.',
       'Choose how many bonus squares there are, and whether they help letters or words more.',
-      'Three computer players: Easy, Medium and Hard. Play a full game, or a quick one to 150.',
+      'Three computer players: Easy, Medium and Hard. Play a full game, or a quick one to 250.',
       'Hints, a turn timer, tile swaps, and your score before you play.',
       'Tap any word on the board to see what it means and hear it read aloud.',
       'A family-friendly word list, which is on until you turn it off.',

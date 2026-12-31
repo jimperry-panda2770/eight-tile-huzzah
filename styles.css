@@ -138,7 +138,7 @@ body.playing { overflow-x: hidden; }
 
 /* Wide screens: the board on the left, everything else on the right */
 @media (min-aspect-ratio: 1/1) and (min-width: 40rem) {
-  .game { min-height: 288px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 26rem); grid-template-rows: auto 1fr auto auto; gap: .5rem 1rem; padding-inline: 1rem; max-width: 78rem; }
+  .game { min-height: 288px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(min(17rem, 46vw), min(26rem, 46vw)); grid-template-rows: auto 1fr auto auto; gap: .5rem 1rem; padding-inline: 1rem; max-width: 78rem; }
   .arena { grid-row: 1 / -1; min-height: 0; } .status { font-size: 1.1rem; }
   .rack .tile { font-size: 1.5rem; }
 }

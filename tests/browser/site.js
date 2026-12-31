@@ -52,8 +52,11 @@ const test = base.test.extend({
   }
 });
 
+const { expect } = base;
 const saved = (page, key) => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
 const menu = async (page, name) => { await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.locator('#ksheet .menu').getByRole('button', { name }).click(); }; // a line in the menu, not the speech bubble above it
-const addItem = async (page, text) => { await page.getByLabel('Add to the list').fill(text); await page.getByRole('button', { name: 'Add', exact: true }).click(); };
+const playing = async page => { await page.getByRole('button', { name: /Keep playing/ }).click(); await expect(page.locator('.rack button').first()).toBeVisible(); }; // carries on with the saved game
+const spell = async (page, cell, slots) => { await page.locator(`[data-cell="${cell}"]`).click(); for (const slot of slots) await page.locator(`.rack [data-slot="${slot}"]`).click(); }; // with the arrow, across
+const score = async page => (await page.locator('.who b').allTextContents()).map(Number);
 
-module.exports = { test, expect: base.expect, APP, ROOT, FOLDER, saved, menu, addItem };
+module.exports = { test, expect, APP, ROOT, FOLDER, saved, menu, playing, spell, score };

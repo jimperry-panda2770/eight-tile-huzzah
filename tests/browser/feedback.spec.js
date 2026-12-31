@@ -7,7 +7,7 @@ const sendIt = page => page.getByRole('button', { name: 'Send', exact: true }).c
 const axe = async page => (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze()).violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(' | ')}`);
 
 test('the speech bubble is on every screen and sheet, and only when feedback is on', async ({ page, site }) => {
-  await site.open(page); await expect(page.getByRole('button', { name: 'Feedback' })).toHaveCount(0); await withInbox(site); await page.evaluate(async () => { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); }); await site.open(page, {}, { walk: true }); await expect(page.locator('header .rd')).toBeVisible();
+  site.edit('version.js', /inbox: '[^']*'/, "inbox: ''"); await site.open(page); await expect(page.getByRole('button', { name: 'Feedback' })).toHaveCount(0); await withInbox(site); await page.evaluate(async () => { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); }); await site.open(page, {}, { walk: true }); await expect(page.locator('header .rd')).toBeVisible();
   for (const name of ['Backup', 'Privacy', 'What’s new']) { await menu(page, name); await expect(page.locator('#ksheet .bar [aria-label=Feedback]')).toBeVisible(); await page.keyboard.press('Escape'); }
   await page.evaluate(() => Kit.ACTIONS.walk()); await page.locator('#ksheet .bar [aria-label=Feedback]').click(); await expect(feed(page)).toBeVisible(); await page.keyboard.press('Escape'); await expect(feed(page)).toBeHidden(); await expect(page.locator('#ksheet')).toContainText('Step 1 of');
 });
@@ -20,7 +20,7 @@ test('feedback opens over a half-filled form without losing it, and can send ano
 });
 
 test('stars by themselves can say where someone was', async ({ page, site }) => {
-  const got = await withInbox(site); await site.open(page); await menu(page, 'Feedback'); await page.getByRole('radio', { name: '5 stars: Love it' }).check(); await sendIt(page); await expect.poll(() => got.length).toBe(1); expect(got[0]).toMatchObject({ stars: 5, kind: 'Rating', comment: '', details: 'Screen: My list' });
+  const got = await withInbox(site); await site.open(page); await menu(page, 'Feedback'); await page.getByRole('radio', { name: '5 stars: Love it' }).check(); await sendIt(page); await expect.poll(() => got.length).toBe(1); expect(got[0]).toMatchObject({ stars: 5, kind: 'Rating', comment: '', details: 'Screen: First screen. Computer: Easy. Board: Surprise me' });
 });
 
 for (const [width, height] of [[320, 568], [390, 844], [844, 390]]) test(`the five stars stay on one row and nothing is cut off, ${width} wide`, async ({ page, site }) => {
@@ -62,7 +62,7 @@ test('voting works through the kit, and a phone’s votes are counted as one', a
 });
 
 test('with lastingNumber off, the number that stays goes with votes and never with feedback', async ({ page, site }) => {
-  expect(site.app.lastingNumber).toBe(false); const box = await withInbox(site, () => answerVotes(box)()); await site.open(page);
+  setting(site, 'lastingNumber: false,'); const box = await withInbox(site, () => answerVotes(box)()); await site.open(page);
   const vote = async (name, at) => { await menu(page, 'Vote on ideas'); await page.locator('.idea').nth(at).getByRole('button', { name }).click(); await page.getByRole('button', { name: 'Send my votes' }).click(); await expect(page.locator('dialog.working')).toContainText('Your votes are in'); await page.locator('dialog.working').click(); await expect(page.locator('dialog.working')).toBeHidden(); };
   const write = async words => { await menu(page, 'Feedback'); await page.getByRole('textbox', { name: 'Comment' }).fill(words); await sendIt(page); await expect(page.locator('dialog.working')).toContainText('Sent.'); await page.locator('dialog.working').click(); await feed(page).getByRole('button', { name: 'Done' }).click(); await page.keyboard.press('Escape'); };
   await write('Before'); await vote('Thumbs up', 0); await write('After'); await vote('Thumbs down', 1); const votes = box.filter(m => m.act === 'vote'), words = box.filter(m => m.comment); expect(votes).toHaveLength(2); expect(words).toHaveLength(2);

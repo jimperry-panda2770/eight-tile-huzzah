@@ -20058,6 +20058,7 @@ constructing1
 construction1
 constructions1
 constructive1
+constructor2
 constructors3
 constructs1
 construe2
@@ -74269,9 +74270,9 @@ pusillanimity3
 pusillanimous3
 puss2
 pusses2
-pussier2
+pussierg
 pussiesg
-pussiest2
+pussiestg
 pussyg
 pussycat2
 pussycats2
