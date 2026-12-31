@@ -10,7 +10,7 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 ### Added
 - `endgame` in the menu, `current` on the first screen, and the room code in the header.
 - Tiles can be laid during the other player's turn in a room. They stay on this phone, and are never sent or saved.
-- 11 words, with meanings. Clearer meanings for words such as gay and lesbian.
+- 12 words, with meanings. Clearer meanings for words such as gay and lesbian.
 
 ### Changed
 - The name is Eight Tile. `id`, the storage names, the repository and the address are the same.
