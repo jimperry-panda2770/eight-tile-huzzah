@@ -14,7 +14,9 @@
 
   let tree = null, meanings = null; // the word list and what words mean, once they are read
   let page = 'home', placed = [], picked = -1, cursor = null, tip = null, thinking = 0, clock = 0, focus = Engine.CENTER, lastLayout = '';
-  const game = () => state.game, mine = () => !!game() && !game().over && game().turn === 0 && !thinking;
+  let room = null, sending = null; // the room on the screen, and whether a turn is on its way
+  const game = () => (room ? room.game : state.game), mine = () => !!game() && !game().over && game().turn === 0 && !thinking && !sending && !room?.gone;
+  const shy = name => `<span data-private>${esc(name)}</span>`, them = (start = true) => (room ? shy(room.other || (start ? 'The other player' : 'the other player')) : start ? 'The computer' : 'the computer'); // a name is never in a picture
 
   function save() {
     if (data.save(state)) return true;
@@ -74,16 +76,16 @@
   // A row of choices. The kit's own rows put three choices on two lines.
   const segs = (name, label, choices, now) => `<fieldset class="pick"><legend>${label}</legend><div class="segs">${Object.entries(choices).map(([key, words]) => `<label><input type="radio" name="${name}" value="${key}" ${key === now ? 'checked' : ''}><span>${words}</span></label>`).join('')}</div></fieldset>`;
   function drawHome() {
-    clearDrag(); page = 'home'; document.body.classList.remove('playing'); stopClock(); clearTimeout(thinking); thinking = 0; placed = []; // the computer's turn starts over when the game is opened again
-    const s = state.settings, g = game(), live = g && !g.over;
+    clearDrag(); page = 'home'; document.body.classList.remove('playing'); stopClock(); clearTimeout(thinking); thinking = 0; placed = []; room = null; sending = null; // the computer's turn starts over when the game is opened again
+    const s = state.settings, g = state.game, live = g && !g.over;
     main.innerHTML = `${header()}<main id="main" class="home" data-safe>
       <div class="hero"><div class="word" aria-hidden="true">${[...'HUZZAH'].map(l => tileHtml(l)).join('')}</div><h1 tabindex="-1">Eight tiles, a new board every time</h1></div>
       ${live ? `<button class="btn main" type="button" data-do="resume">${icon('walk')}<span>Keep playing, ${g.scores[0]} to ${g.scores[1]}</span></button>` : ''}
       ${segs('level', 'Computer player', LEVEL, s.level)}${segs('length', 'Length', LENGTH, s.length)}
       <div class="pick"><span class="lab" id="boardlab">Board</span><button class="boardrow" type="button" data-do="boards" aria-describedby="boardlab"></button></div>
-      <button class="btn${live ? '' : ' main'}" type="button" data-do="newgame">New game</button>
+      ${APP.rooms ? `<div class="duo"><button class="btn${live ? '' : ' main'}" type="button" data-do="newgame">New game</button><button class="btn" type="button" data-do="people"></button></div>` : `<button class="btn${live ? '' : ' main'}" type="button" data-do="newgame">New game</button>`}
       <div class="duo"><button class="btn" type="button" data-do="results">${icon('cup')}<span>Your results</span></button><button class="btn" type="button" data-do="settings">${icon('gear')}<span>Settings</span></button></div></main>`;
-    drawBoardRow();
+    drawBoardRow(); drawPeople(); soon(200);
     $('.home').addEventListener('change', event => { const { name, value } = event.target; if (name === 'level' || name === 'length') { s[name] = value; save(); } });
   }
   function drawBoardRow() {
@@ -112,12 +114,12 @@
 
   /* ---------- Starting ---------- */
   ACTIONS.home = () => { drawHome(); $('h1').focus(); };
-  ACTIONS.resume = () => { openGame(); };
-  ACTIONS.newgame = () => { const g = game(); if (g && !g.over && g.log.length) ask('Start a new game?', `Your game is at ${g.scores[0]} to ${g.scores[1]}. It won’t be kept, or counted in your results.`, 'New game', () => begin()); else begin(); };
-  ACTIONS.again = () => { close(); begin(); };
+  ACTIONS.resume = () => { room = null; openGame(); };
+  ACTIONS.newgame = () => { const g = state.game; if (g && !g.over && g.log.length) ask('Start a new game?', `Your game is at ${g.scores[0]} to ${g.scores[1]}. It won’t be kept, or counted in your results.`, 'New game', () => begin()); else begin(); };
+  ACTIONS.again = () => { if (room) { againRoom(); return; } close(); begin(); };
   ACTIONS.sameboard = () => { close(); begin(game()); };
   function begin(same) {
-    const s = state.settings; let layout = same ? same.layout : s.layout;
+    room = null; const s = state.settings; let layout = same ? same.layout : s.layout;
     if (layout === 'random') layout = Engine.shuffle(Engine.LAYOUTS.filter(l => l !== lastLayout))[0]; lastLayout = layout;
     state.game = Engine.newGame({ ...s, layout, ...(same ? { frequency: same.frequency, mix: same.mix, bonus: same.bonus } : {}) });
     save(); openGame();
@@ -127,7 +129,7 @@
     try { await getWords(); } catch { toast('The word list couldn’t be opened. Try again with a signal.'); drawHome(); return; }
     if (page !== 'game') return;
     document.body.classList.add('playing'); drawGame(); Back.need?.(2); $('.board').focus?.();
-    if (game().over) return; if (game().turn) computer(); else startClock();
+    if (room) { soon(50); return; } if (game().over) return; if (game().turn) computer(); else startClock();
   }
 
   /* ---------- The game screen ---------- */
@@ -147,7 +149,7 @@
 
   function drawScores() {
     const g = game(), s = state.settings;
-    $('.scores').innerHTML = `<div class="who${!g.over && !g.turn ? ' now' : ''}"><span>You</span><b>${g.scores[0]}</b></div><div class="who${!g.over && g.turn ? ' now' : ''}"><span>Computer</span><b>${g.scores[1]}</b></div>${s.timer && !g.over ? '<div class="clock" role="timer" aria-label="Time left"></div>' : ''}<button class="bag" type="button" data-do="tilesleft" aria-label="${g.bag.length} tiles in the bag">${icon('bag')}${g.bag.length}</button>`;
+    $('.scores').innerHTML = `<div class="who${!g.over && !g.turn ? ' now' : ''}"><span>You</span><b>${g.scores[0]}</b></div><div class="who${!g.over && g.turn ? ' now' : ''}"><span>${!room ? 'Computer' : room.other ? them() : 'Waiting'}</span><b>${g.scores[1]}</b></div>${room ? `<button class="bag" type="button" data-do="room" aria-label="This room">${icon('people')}</button>` : ''}${s.timer && !g.over && !room ? '<div class="clock" role="timer" aria-label="Time left"></div>' : ''}<button class="bag" type="button" data-do="tilesleft" aria-label="${g.bag.length} tiles in the bag">${icon('bag')}${g.bag.length}</button>`;
     showClock();
   }
   function drawBoard() {
@@ -174,7 +176,7 @@
   const hintsLeft = () => Math.max(0, state.settings.hints - game().hints);
   function drawTools() {
     const g = game(), box = $('.tools'); box.classList.toggle('end', !!g.over);
-    if (g.over) { box.innerHTML = '<button type="button" data-do="ending">How it ended</button><button class="go" type="button" data-do="again">Play again</button>'; return; }
+    if (g.over || room?.gone) { box.classList.add('end'); box.innerHTML = `<button type="button" data-do="${g.over ? 'ending' : 'room'}">${g.over ? 'How it ended' : 'This room'}</button><button class="go" type="button" data-do="${room?.gone ? 'people' : 'again'}">${room?.gone ? 'Play someone' : 'Play again'}</button>`; return; }
     const now = check(), hints = state.settings.hints;
     box.innerHTML = `<button type="button" data-do="shuffle">${icon('shuffle')}Shuffle</button><button type="button" data-do="undo">${icon('undo')}Undo</button><button type="button" data-do="swap">${icon('swap')}Swap</button><button type="button" data-do="hint">${icon('bulb')}Hint${hints === 99 ? '' : ` ${hintsLeft()}`}</button><button class="go" type="button" data-do="play">Play${now?.good ? ` ${now.total}` : ''}</button>`;
   }
@@ -187,19 +189,23 @@
   }
   const list = words => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
   function lastTurn() {
-    const e = game().log.at(-1); if (!e) return ''; const name = e.who ? 'The computer' : 'You';
+    const e = game().log.at(-1); if (!e) return ''; const name = e.who ? them() : 'You';
     return e.type === 'play' ? `${name} played <b>${esc(e.words[0][0])}</b> for ${e.total}.` : e.type === 'swap' ? `${name} swapped ${e.many} ${e.many === 1 ? 'tile' : 'tiles'}.` : `${name} passed.`;
   }
   function drawStatus() {
     const g = game(), now = check(); let words;
-    if (g.over) words = `<b>${g.over.winner === 0 ? 'Huzzah! You won' : g.over.winner === 1 ? 'The computer won' : 'It’s a tie'}, ${g.scores[0]} to ${g.scores[1]}.</b>`;
+    if (g.over) words = `<b>${g.over.winner === 0 ? 'Huzzah! You won' : g.over.winner === 1 ? `${them()} won` : 'It’s a tie'}, ${g.scores[0]} to ${g.scores[1]}.</b>`;
+    else if (room?.gone) words = `<span>${them()} left this game.</span>`;
+    else if (sending) words = 'Sending your turn…';
     else if (thinking) words = 'The computer is thinking…';
     else if (now?.good) words = `<span><b>${esc(list(now.words.map(w => w.word)))}</b> scores <b>${now.total}</b>${now.all ? ', with 50 for all eight' : ''}</span>`;
     else if (now?.wrong) words = `<span class="bad">${esc(list(now.wrong))} ${now.wrong.length > 1 ? 'aren’t' : 'isn’t'} in the word list</span>`;
     else if (tip) words = '<span>Hint: use the marked tiles on the marked squares. Tap Hint again to place them.</span>';
     else if (cursor && !placed.length) words = cursor.across ? '<span>Tap your tiles to spell <b>across</b>.<br>Tap the arrow to go down.</span>' : '<span>Tap your tiles to spell <b>down</b>.<br>Tap the arrow to put it away.</span>';
-    else if (!g.log.length) words = '<span>Your turn. Make a word through the star.</span>';
-    else words = `<span>${lastTurn()} ${g.turn ? '' : 'Your turn.'}</span>`;
+    else if (room && !room.joined && g.turn) words = `<span>${lastTurn()} Waiting for someone to join with <b data-private>${esc(room.code)}</b>.</span>`;
+    else if (!g.log.length) words = g.turn ? `<span>${them()} goes first. You’ll see it here.</span>` : '<span>Your turn. Make a word through the star.</span>';
+    else words = `<span>${lastTurn()} ${g.turn ? `${room ? `Waiting for ${them(false)}.` : ''}` : 'Your turn.'}</span>`;
+    if (room && lost > 1 && !g.over) words = `<span>${words.replace(/^<span>|<\/span>$/g, '')} <span class="bad">No signal.</span></span>`;
     const box = $('.status'); if (box.innerHTML !== words) box.innerHTML = words;
   }
   const changed = () => { drawBoard(); drawRack(); drawTools(); drawStatus(); };
@@ -315,6 +321,7 @@
     if (!mine()) { toast('Wait for your turn.'); return; }
     const done = Engine.play(game(), placed.map(p => [p.cell, p.letter]), tree);
     if (done.problem) { tone(NO); toast(done.wrong ? `${list(done.wrong)} ${done.wrong.length > 1 ? 'aren’t' : 'isn’t'} in the word list. Try something else.` : WHY[done.problem] || 'That can’t be played.'); return; }
+    if (room) { sendTurn({ act: 'play', tiles: placed.map(p => [p.cell, p.letter]) }, () => { if (done.result.all) huzzah(); else tone(GOOD); }); return; }
     placed = []; after(done.game); if (done.result.all) huzzah(); else tone(GOOD);
   };
   // After either player's turn.
@@ -347,9 +354,9 @@
   ACTIONS.doswap = () => {
     const g = game(), letters = [...document.querySelectorAll('#ksheet .swaps [aria-pressed=true]')].map(b => g.racks[0][Number(b.dataset.i)]).join('');
     if (!letters) { toast('Tap at least one tile first.'); return; } if (letters.length > g.bag.length) { toast(`The bag has only ${g.bag.length} left. Choose fewer.`); return; } if (!mine()) return;
-    close(); after(Engine.swap(g, letters).game);
+    close(); if (room) sendTurn({ act: 'swap', letters }); else after(Engine.swap(g, letters).game);
   };
-  ACTIONS.dopass = () => { close(); if (mine()) after(Engine.pass(game()).game); };
+  ACTIONS.dopass = () => { close(); if (!mine()) return; if (room) sendTurn({ act: 'pass' }); else after(Engine.pass(game()).game); };
   ACTIONS.hint = () => {
     if (!mine()) { toast('Wait for your turn.'); return; } const g = game();
     if (tip) { placed = []; cursor = null; const used = new Set(); for (const [cell, letter] of tip) { const slot = [...g.racks[0]].findIndex((l, i) => !used.has(i) && l === (letter > 'Z' ? '?' : letter)); used.add(slot); placed.push({ slot, cell, letter }); } tip = null; tone(CLICK); changed(); return; }
@@ -364,7 +371,7 @@
   function showClock() { const box = $('.clock'); if (!box) return; const now = game().turn ? state.settings.timer : left; box.textContent = `${Math.floor(now / 60)}:${String(now % 60).padStart(2, '0')}`; box.classList.toggle('low', !game().turn && now <= 10); }
   function stopClock() { clearInterval(clock); clock = 0; }
   function startClock() {
-    stopClock(); left = state.settings.timer; if (!left || !mine()) return; showClock();
+    stopClock(); left = state.settings.timer; if (!left || room || !mine()) return; showClock();
     clock = setInterval(() => {
       if (document.hidden || document.querySelector('dialog[open]')) return; // it waits while something is open
       left--; showClock(); if (left === 10) say('10 seconds left.');
@@ -372,16 +379,120 @@
     }, 1000);
   }
 
+  /* ---------- Playing a person ---------- */
+  let checking = 0, asking = false, lost = 0, still = 0; // the next look for news, and how many got no answer or found nothing new
+  const myself = () => { if (!state.player) { state.player = crypto.randomUUID(); save(); } return state.player; };
+  const keepRoom = next => { const at = state.rooms.findIndex(r => r.code === next.code); if (at < 0) state.rooms.unshift(next); else state.rooms[at] = next; if (room?.code === next.code) room = next; };
+  const dropRoom = code => { state.rooms = state.rooms.filter(r => r.code !== code); save(); };
+  const waitingOn = r => (r.gone ? 'left the game' : r.game.over ? (r.game.over.winner === 0 ? 'You won' : r.game.over.winner === 1 ? 'They won' : 'A tie') : !r.joined && r.game.turn ? 'Waiting for them to join' : r.game.turn ? 'Their turn' : 'Your turn');
+  const yours = () => state.rooms.filter(r => !r.game.over && !r.gone && !r.game.turn).length;
+  function drawPeople() { const b = $('.home [data-do=people]'); if (b) b.innerHTML = `${icon('people')}<span>Play someone${yours() ? '<small>Your turn</small>' : ''}</span>`; }
+
+  // Takes in the script's answer. It gives back what is new.
+  function takeIn(answer) {
+    const old = state.rooms.find(r => r.code === answer.code), next = Rooms.read(answer, old); try { Model.tidy({ ...state, rooms: [next] }); } catch { return null; } // never keep an answer that makes no sense
+    const turns = next.game.log.length, news = { joined: !!old && !old.joined && next.joined, played: !!old && old.round === next.round && turns > old.game.log.length && next.game.log.at(-1).who === 1 ? next.game.log.at(-1) : null, round: !!old && old.round !== next.round, over: !!next.game.over && !next.counted, gone: !!old && !old.gone && next.gone };
+    if (news.over) { next.counted = true; state.stats = Model.record(state.stats, next.game, true); }
+    keepRoom(next); save(); return news;
+  }
+  function show(news) { // after something changed in the room on the screen
+    if (!news || page !== 'game' || !room) return;
+    if (news.round || news.over || news.played || news.gone) { placed = []; picked = -1; cursor = null; tip = null; }
+    drawAll(); if (news.joined) toast(`${room.other} joined.`); if (news.round) toast('A new game has started.');
+    if (news.played) { tone(THEIRS); if (news.played.all) toast(`${room.other} used all eight tiles, for 50 extra.`); }
+    if (news.over) { const g = game(); tone(g.over.winner === 0 ? FANFARE : THEIRS); setTimeout(() => { if (page === 'game' && game() === g && !document.querySelector('dialog[open]')) ACTIONS.ending(); }, 1400); }
+  }
+  async function sendTurn(message, then) {
+    const r = room, g = r.game; sending = r; stopClock(); drawAll();
+    const answer = await Rooms.send({ id: myself(), code: r.code, round: r.round, turn: g.log.length, ...message }); if (sending === r) sending = null; if (room !== r) { if (answer?.game) takeIn(answer); drawPeople(); return; }
+    if (answer?.game) { placed = []; picked = -1; cursor = null; tip = null; const news = takeIn(answer); if (answer.ok) { lost = 0; still = 0; then?.(); } else toast('The game had moved on. Here’s how it is now.'); show(news || {}); drawAll(); soon(); return; }
+    drawAll(); tone(NO); if (answer?.error === 'noroom') ended(r); else toast(answer ? 'That turn couldn’t be played. Try something else.' : 'That didn’t send. Your tiles are still here. Check your signal and try again.');
+  }
+  function ended(r) { dropRoom(r.code); if (room === r) { drawHome(); toast('That room has ended.'); } else drawPeople(); }
+
+  // Looks for news: every few seconds during someone's turn, and less often when nothing is happening.
+  function soon(ms) { clearTimeout(checking); if (!APP.rooms || !state?.rooms.length) return; checking = setTimeout(news, ms ?? (lost ? Math.min(30000, 4000 * lost) : page !== 'game' ? 60000 : still < 45 ? 4000 : still < 120 ? 10000 : 30000)); }
+  async function news() {
+    if (asking || document.hidden || (page === 'game' && !room)) return; if (drag) { soon(1000); return; }
+    if (navigator.onLine === false) { if (room && lost < 2) { lost = 2; drawStatus(); } return; } // coming back online asks at once
+    asking = true; let again;
+    try {
+      const list = room ? [room] : page === 'home' ? state.rooms.filter(r => !r.gone && !(r.game.over && Date.now() - r.at > 3600000)) : [];
+      for (const r of list) {
+        const answer = await Rooms.send({ act: 'state', id: myself(), code: r.code, rev: r.rev }); if (!state.rooms.includes(r) || sending) continue; if (drag) { again = 1000; break; } // a redraw now would drop the tile being dragged
+         const was = lost;
+        if (!answer) { lost++; if (room === r && lost === 2) drawStatus(); break; } lost = 0; if (was > 1 && room === r) drawStatus();
+        if (answer.error === 'noroom') { ended(r); continue; } if (answer.same || !answer.ok) { still++; continue; } still = 0; const found = takeIn(answer); if (room) show(found); else drawPeople();
+      }
+      again ??= mine() && room?.joined ? 20000 : undefined; // on your own turn, the only news is that they left
+    } finally { asking = false; } soon(again);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { still = 0; soon(50); } }); addEventListener('online', () => { lost = 0; if (page === 'game' && room) drawStatus(); soon(50); });
+
+  // A name first. Only the person you play sees it.
+  function nameSheet(then) {
+    open('What’s your name?', `<form id="named"><label class="field">First name or nickname<input id="myname" type="text" maxlength="20" autocomplete="off" autocapitalize="words" value="${esc(state.name)}"></label><p class="err" role="alert"></p><button class="btn main" type="submit">Save</button></form><p class="soft small">The person you play sees this name. A nickname is fine.</p>`, 'Cancel'); $('#myname').focus();
+    $('#named').addEventListener('submit', event => { event.preventDefault(); const name = Rooms.tidyName($('#myname').value); if (!name) { $('#named .err').textContent = 'Type a name first.'; return; } state.name = name; save(); close(); then?.(); });
+  }
+  const named = then => (state.name ? then() : nameSheet(then));
+  ACTIONS.people = () => {
+    const s = state.settings, list = state.rooms.map(r => `<li><button class="btn line" type="button" data-do="openroom" data-code="${esc(r.code)}"><span><b>${esc(r.other || r.code)}</b><small>${waitingOn(r)}</small></span><em>${r.game.scores[0]} to ${r.game.scores[1]}</em></button></li>`).join('');
+    open('Play someone', `${list ? `<ul class="people">${list}</ul>` : '<p>Play a person on another phone. You can be in the same room, or far apart. Take turns right away, or over several days.</p>'}<button class="btn main" type="button" data-do="startroom">Start a new room</button><p class="soft small">Uses the length and board from the first screen: ${LENGTH[s.length]}, ${s.layout === 'random' ? 'Surprise me' : LAYOUT[s.layout]}.</p><button class="btn" type="button" data-do="joinroom">Join with a code</button>${state.name ? `<p class="soft small">Playing as <b>${esc(state.name)}</b>.</p>${row('talk', 'Change your name', 'rename')}` : ''}`);
+  };
+  ACTIONS.rename = () => nameSheet(() => { ACTIONS.people(); toast('Your new name shows in your next room.'); });
+  ACTIONS.openroom = button => { const r = state.rooms.find(x => x.code === button.dataset.code); if (!r) return; close(); room = r; openGame(); };
+  const roomFull = () => { if (state.rooms.length < Rooms.MOST) return false; toast(`You can have ${Rooms.MOST} rooms at once. Leave one first.`); return true; };
+  function boardFor() { const s = state.settings; let layout = s.layout; if (layout === 'random') layout = Engine.shuffle(Engine.LAYOUTS.filter(l => l !== lastLayout))[0]; lastLayout = layout; return { layout, bonus: Engine.bonusFor(layout, s.frequency, s.mix) }; }
+  ACTIONS.startroom = () => { if (roomFull()) return; named(async () => {
+    const s = state.settings, { layout, bonus } = boardFor(); Working.show('Making your room…'); const answer = await Rooms.send({ act: 'create', id: myself(), name: state.name, bonus, options: { length: s.length, layout, frequency: s.frequency, mix: s.mix, family: s.family } });
+    if (!answer?.ok) { Working.fail(Rooms.sorry(answer)); return; } takeIn(answer); room = state.rooms.find(r => r.code === answer.code); if (!room) { Working.fail(Rooms.sorry(null)); return; } close(); await openGame(); Working.done('Your room is ready.'); ACTIONS.room();
+  }); };
+  ACTIONS.joinroom = () => { if (!roomFull()) named(() => joinSheet()); };
+  function joinSheet(code = '') {
+    open('Join with a code', `<form id="joining"><label class="field">Room code<input id="roomcode" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Like PANDA42" value="${esc(code)}"></label><p class="err" role="alert"></p><button class="btn main" type="submit">Join</button></form><p class="soft small">The person who started the room has the code. Playing as <b>${esc(state.name)}</b>.</p>`, 'Cancel'); if (!code) $('#roomcode').focus();
+    $('#joining').addEventListener('submit', async event => {
+      event.preventDefault(); const c = Rooms.tidyCode($('#roomcode').value), bad = words => { $('#joining .err').textContent = words; }; if (!Rooms.CODE.test(c)) { bad('A code is a word and two numbers, like PANDA42.'); return; }
+      Working.show('Looking for the room…'); const found = await Rooms.send({ act: 'look', id: myself(), code: c }); Working.off(); if (!found?.ok) { if ($('#joining')) bad(Rooms.sorry(found)); return; }
+      if (found.family === false && state.settings.family && !found.mine) ask('Grown-up words are allowed', `The person who started this room turned off <b>Family-friendly words only</b>. Do you still want to join?`, 'Join', () => joinRoom(c)); else joinRoom(c);
+    });
+  }
+  async function joinRoom(code) {
+    Working.show('Joining…'); const answer = await Rooms.send({ act: 'join', id: myself(), code, name: state.name }); if (!answer?.ok) { Working.fail(Rooms.sorry(answer)); return; }
+    takeIn(answer); room = state.rooms.find(r => r.code === answer.code); if (!room) { Working.fail(Rooms.sorry(null)); return; } close(); await openGame(); Working.done('You’re in the room.');
+  }
+  async function againRoom() {
+    const r = room, { layout } = boardFor(); if (!r) return; close(); Working.show('Starting the next game…'); const answer = await Rooms.send({ act: 'again', id: myself(), code: r.code, round: r.round, layout, bonus: Engine.bonusFor(layout, r.game.frequency, r.game.mix) });
+    if (!answer?.ok) { Working.fail(answer?.error === 'move' ? 'The other player has left the room.' : Rooms.sorry(answer)); soon(50); return; } const news = takeIn(answer); if (room?.code === r.code) { show({ ...news, round: false }); placed = []; drawAll(); } Working.done('The next game is ready.'); soon();
+  }
+  function roomQr(code) { const q = self.qrcode(0, 'M'); q.addData(Rooms.link(code)); q.make(); const n = q.getModuleCount(); let d = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`; return `<svg class="roomqr" viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="QR code to join this room"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`; }
+  ACTIONS.room = () => {
+    if (!room) return; const r = room, g = r.game, rest = `${LENGTH[g.length]}. ${LAYOUT[g.layout]}, ${FREQUENCY[g.frequency].toLowerCase()} bonus squares.`;
+    open(`Room ${r.code}`, r.joined ? `<p>You’re playing <b>${esc(r.other)}</b>. ${rest}</p><p class="soft small">The room stays open until 14 days after the last move. You don’t both have to be here. Open the game to see if it’s your turn.</p><button class="btn bad" type="button" data-do="leaveroom">Leave the room</button>`
+      : `<p>Send this code to the person you want to play, or have them point their camera here.</p>${roomQr(r.code)}<button class="btn main" type="button" data-do="invite">Send the link</button><p class="soft small">${g.turn ? 'They go first, once they join.' : 'You go first. You can play your word before they join.'} ${rest}</p><button class="btn bad" type="button" data-do="leaveroom">Close the room</button>`, r.joined ? 'Back to the game' : 'See the board');
+  };
+  ACTIONS.invite = () => { if (room) Kit.shareText(`Play Eight Tile Huzzah with me. The room code is ${room.code}.`, Rooms.link(room.code)); };
+  ACTIONS.leaveroom = () => { const r = room; if (!r) return; ask(r.joined ? 'Leave the room?' : 'Close the room?', r.game.over || r.gone || !r.joined ? 'It goes off your list.' : 'The game ends for both of you, and isn’t counted.', r.joined ? 'Leave' : 'Close it', async () => {
+    Working.show('Leaving…'); const answer = await Rooms.send({ act: 'leave', id: myself(), code: r.code }); if (!answer?.ok) { Working.fail(Rooms.sorry(answer)); return; } dropRoom(r.code); drawHome(); Working.done('You left the room.'); $('h1').focus();
+  }); };
+  // A room link opens the game with the code filled in. The code comes out of the address before Back copies it.
+  let invited = '';
+  function takeLink() { const c = location.hash.slice(1).toUpperCase(); if (!Rooms.CODE.test(c) || !APP.rooms) return; history.replaceState(history.state, '', location.pathname + location.search); invited = c; }
+  function fromLink() {
+    takeLink(); const c = invited; invited = ''; if (!c || !state) return false; const r = state.rooms.find(x => x.code === c); close(); if (r) { room = r; openGame(); return true; } if (roomFull()) return true;
+    named(() => joinSheet(c)); return true;
+  }
+  addEventListener('hashchange', fromLink);
+
   /* ---------- Sheets about the game ---------- */
   ACTIONS.ending = () => {
     const g = game(), o = g?.over; if (!o) return; const top = g.log.filter(e => !e.who && e.type === 'play').flatMap(e => e.words).reduce((b, w) => (!b || w[1] > b[1] ? w : b), null);
-    const why = { out: `${o.out === 0 ? 'You' : 'The computer'} used the last tile, and got the points left on the other rack.`, quick: 'Someone reached 250.', quiet: 'Nobody scored for four turns, so points for tiles left over were taken away.' }[o.why];
-    open(o.winner === 0 ? 'Huzzah! You won!' : o.winner === 1 ? 'The computer won' : 'It’s a tie', `<div class="final"><div><b>${g.scores[0]}</b>You</div><div><b>${g.scores[1]}</b>${LEVEL[g.level]} computer</div></div><p>${why}</p>${top ? `<p>Your best word was <b>${esc(top[0])}</b>, for ${top[1]}.</p>` : ''}<button class="btn main" type="button" data-do="again">Play again</button><button class="btn" type="button" data-do="sameboard">Same board again</button><button class="btn" type="button" data-do="words">Words from this game</button>`, 'See the board'); allSafe();
+    const why = { out: `${o.out === 0 ? 'You' : them()} used the last tile, and got the points left on the other rack.`, quick: 'Someone reached 250.', quiet: 'Nobody scored for four turns, so points for tiles left over were taken away.' }[o.why];
+    open(o.winner === 0 ? 'Huzzah! You won!' : o.winner === 1 ? (room ? `${room.other} won` : 'The computer won') : 'It’s a tie', `<div class="final"><div><b>${g.scores[0]}</b>You</div><div><b>${g.scores[1]}</b>${room ? them() : `${LEVEL[g.level]} computer`}</div></div><p>${why}</p>${top ? `<p>Your best word was <b>${esc(top[0])}</b>, for ${top[1]}.</p>` : ''}${room?.gone ? `<p>${them()} has left the room.</p>` : `<button class="btn main" type="button" data-do="again">Play again${room ? ` with ${them(false)}` : ''}</button>`}${room ? '' : '<button class="btn" type="button" data-do="sameboard">Same board again</button>'}<button class="btn" type="button" data-do="words">Words from this game</button>`, 'See the board'); if (!room) allSafe();
   };
   ACTIONS.words = () => {
     const g = game(), turns = g ? g.log : [];
     open('Words', `<form id="lookup"><label class="sr" for="lookword">Look up a word</label><input id="lookword" type="text" maxlength="13" placeholder="Look up a word" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button class="btn main" type="submit">Look up</button></form><div id="found" aria-live="polite" data-private></div>
-      ${turns.length ? `<h3>This game</h3><ul class="turns">${turns.map(e => `<li><small>${e.who ? 'Computer' : 'You'}</small><span>${e.type === 'play' ? e.words.map(w => `<button type="button" data-do="meaning" data-word="${esc(w[0])}">${esc(w[0])}</button>`).join('') : e.type === 'swap' ? `Swapped ${e.many}` : 'Passed'}</span><b>${e.type === 'play' ? `+${e.total}` : ''}</b></li>`).join('')}</ul><p class="soft small">Tap a word to see what it means.</p>` : ''}`); allSafe();
+      ${turns.length ? `<h3>This game</h3><ul class="turns">${turns.map(e => `<li><small>${e.who ? (room ? 'Them' : 'Computer') : 'You'}</small><span>${e.type === 'play' ? e.words.map(w => `<button type="button" data-do="meaning" data-word="${esc(w[0])}">${esc(w[0])}</button>`).join('') : e.type === 'swap' ? `Swapped ${e.many}` : 'Passed'}</span><b>${e.type === 'play' ? `+${e.total}` : ''}</b></li>`).join('')}</ul><p class="soft small">Tap a word to see what it means.</p>` : ''}`); allSafe();
     $('#lookup').addEventListener('submit', async event => {
       event.preventDefault(); const word = $('#lookword').value.trim().toLowerCase(), box = $('#found'); if (!word) { box.textContent = 'Type a word first.'; return; }
       try { await getWords(); await getMeanings(); } catch { box.textContent = 'The word list couldn’t be opened. Try again with a signal.'; return; }
@@ -392,11 +503,11 @@
   ACTIONS.meaning = button => showMeanings('This word', [button.dataset.word], row('book', 'Back to the words', 'words'));
   ACTIONS.tilesleft = () => {
     const g = game(), all = Engine.unseen(g);
-    open('Tiles you can’t see', `<p>${g.bag.length} in the bag, and ${g.racks[1].length} on the computer’s rack.</p><ul class="left">${Object.keys(Engine.TILES).map(l => `<li class="${all[l] ? '' : 'none'}">${tileHtml(l)}<span><span class="sr">${l === '?' ? 'blank' : l}: </span>${all[l] || 0}</span></li>`).join('')}</ul>`); allSafe();
+    open('Tiles you can’t see', `<p>${g.bag.length} in the bag, and ${g.racks[1].length} on ${room ? 'the other rack' : 'the computer’s rack'}.</p><ul class="left">${Object.keys(Engine.TILES).map(l => `<li class="${all[l] ? '' : 'none'}">${tileHtml(l)}<span><span class="sr">${l === '?' ? 'blank' : l}: </span>${all[l] || 0}</span></li>`).join('')}</ul>`); allSafe();
   };
   ACTIONS.results = () => {
     const s = state.stats, box = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
-    open('Your results', s.played ? `<dl class="nums">${box('Games', s.played)}${box('Won', `${s.won} (${Math.round(s.won / s.played * 100)}%)`)}${box('Wins in a row', s.streak)}${box('Most in a row', s.longest)}${box('Best game', s.best)}${box('All eight tiles', s.eights)}${Object.entries(s.levels).filter(([, [n]]) => n).map(([l, [n, w]]) => box(LEVEL[l], `${w} of ${n}`)).join('')}</dl>${s.word ? `<p>Best word: <b>${esc(s.word[0])}</b>, for ${s.word[1]}.</p>` : ''}` : '<p>Finish a game, and your results show here.</p>'); allSafe();
+    open('Your results', s.played ? `<dl class="nums">${box('Games', s.played)}${box('Won', `${s.won} (${Math.round(s.won / s.played * 100)}%)`)}${box('Wins in a row', s.streak)}${box('Most in a row', s.longest)}${box('Best game', s.best)}${box('All eight tiles', s.eights)}${Object.entries(s.levels).filter(([, [n]]) => n).map(([l, [n, w]]) => box(LEVEL[l], `${w} of ${n}`)).join('')}${s.people[0] ? box('People', `${s.people[1]} of ${s.people[0]}`) : ''}</dl>${s.word ? `<p>Best word: <b>${esc(s.word[0])}</b>, for ${s.word[1]}.</p>` : ''}` : '<p>Finish a game, and your results show here.</p>'); allSafe();
   };
 
   /* ---------- When saved information can't be used ---------- */
@@ -441,11 +552,11 @@
   ACTIONS.bringback = button => {
     try { const found = data.readCopy(button.dataset.key); ask('Bring back this copy?', `It has ${games(found.stats.played)}. A copy of what’s here now is kept first.`, 'Bring it back', () => put(found, 'restore', 'Your earlier copy is back.')); } catch (error) { Working.fail(error.message); }
   };
-  ACTIONS.erase = () => ask('Erase everything?', 'Your game, results, settings and earlier copies on this device will be gone. This can’t be undone unless you saved a backup file.', 'Erase everything', () => { clearTimeout(thinking); thinking = 0; state = data.eraseEverything(); loaded = { status: 'new', state }; draw(); toast('Everything was erased.'); }, { danger: true });
+  ACTIONS.erase = () => ask('Erase everything?', 'Your games, rooms, results, settings and earlier copies on this device will be gone. This can’t be undone unless you saved a backup file.', 'Erase everything', () => { for (const r of state?.rooms || []) Rooms.send({ act: 'leave', id: state.player, code: r.code }); clearTimeout(thinking); thinking = 0; state = data.eraseEverything(); loaded = { status: 'new', state }; draw(); toast('Everything was erased.'); }, { danger: true });
 
   /* ---------- Menu ---------- */
   ACTIONS.menu = () => { open('Menu', `<div class="menu">${self.Beta?.menu() ?? ''}${state ? row('book', 'Words and meanings', 'words') + row('gear', 'Settings', 'settings') : ''}${row('look', 'Colors and text size', 'look')}${row('save', 'Backup', 'backups')}${row('talk', 'Feedback', 'feedback')}${voting ? Vote.mark(row('talk', 'Vote on ideas', 'vote')) : ''}${row('share', 'Share', 'share')}${row('phone', 'Put it on your phone', 'install')}${row('news', 'What’s new', 'news')}${row('apps', 'More of our apps', 'apps')}${row('lock', 'Privacy', 'privacy')}${row('info', 'About this app', 'credits')}</div>`); allSafe(); };
-  ACTIONS.privacy = () => { open('Privacy', `<p>Your game, results and settings stay on this device. There is no account, no advertising and no tracking.</p><p>${APP.inbox ? `If you send feedback, it includes your stars, your comment, the app’s version and, if you leave the box checked, what you were playing. A picture of the screen goes only if you tick its box. A random number shows which messages came from the same device. No name or email is sent.${voting ? ` ${Vote.privacy}` : ''}` : 'Nothing you do is sent anywhere.'}</p><p>Like any website, the company that hosts the app’s files can see that a device asked for them.</p><p>Clearing the browser’s data erases your game and results, so save a backup file if you want to keep them.</p>`); allSafe(); };
+  ACTIONS.privacy = () => { open('Privacy', `<p>Your games against the computer, results and settings stay on this device. There is no account, no advertising and no tracking.</p>${APP.rooms ? '<p>If you play someone in a room, the name you typed, the board and both players’ tiles go to the game’s private storage, so the phones can share the game. The person you play sees your name. A random number shows which phone is yours. A room is cleared once both players leave, or after 14 days without a move.</p>' : ''}<p>${APP.inbox ? `If you send feedback, it includes your stars, your comment, the app’s version and, if you leave the box checked, what you were playing. A picture of the screen goes only if you tick its box. A random number shows which messages came from the same device. No name or email is sent.${voting ? ` ${Vote.privacy}` : ''}` : 'Nothing you do is sent anywhere.'}</p><p>Like any website, the company that hosts the app’s files can see that a device asked for them.</p><p>Clearing the browser’s data erases your game and results, so save a backup file if you want to keep them.</p>${row('save', 'Backup', 'backups')}`); allSafe(); };
 
   /* ---------- Help and the first-use walkthrough ---------- */
   const demo = squares => `<span class="demo" aria-hidden="true">${[...squares].map(x => (x === ' ' ? '<i></i>' : /[A-Z]/.test(x) ? tileHtml(x) : `<i class="on">${x}</i>`)).join('')}</span>`;
@@ -462,6 +573,7 @@
     ['How a game ends', ['<b>Full game</b>: when the bag is empty and someone uses their last tile. They also get the points left on the other rack, and the other player loses those.', '<b>Quick</b>: when someone has 250 and you’ve both had the same number of turns.', 'Any game also ends after four turns in a row with no points.']],
     ['Boards and bonus squares', ['On the first screen, tap the board to choose a layout, how many bonus squares there are, and whether they help letters or words more. <b>Surprise me</b> picks a layout for you.', 'After a game, <b>Same board again</b> keeps the same squares.']],
     ['The computer player', ['<b>Easy</b> uses common words and modest scores. <b>Medium</b> knows more words. <b>Hard</b> looks for the best play it can find. It never sees your tiles.']],
+    ...(APP.rooms ? [['Play someone on another phone', ['Tap <b>Play someone</b>, then <b>Start a new room</b>. Send the code or the link, or let them point their camera at the square code. They tap <b>Play someone</b>, then <b>Join with a code</b>.', 'Your word is sent when you tap <b>Play</b>. Neither phone can see the other player’s tiles.', 'You both need a signal when you take a turn, but not at the same time. A room stays open until 14 days after the last move, and you can have 6 at once.', 'There are no alerts, so open the game to see if it’s your turn. The first screen says <b>Your turn</b>. The turn timer is off in rooms, and each of you has your own hints.']]] : []),
     ['What words mean', ['Tap a word on the board. Or tap <b>Menu</b>, then <b>Words and meanings</b>, to look one up. Some unusual words have no meaning here.']],
     ['Turn timer', ['Choose a time in <b>Settings</b>. When it runs out, your turn is passed. It waits while a menu is open.']],
     ['Your game is kept', ['Leave any time. <b>Keep playing</b> brings your game back. It’s only on this device, so use <b>Menu</b>, then <b>Backup</b>, before you change phones.']],
@@ -481,12 +593,13 @@
     ['Spell a whole word', `The quickest way is to use the arrow.</p><p>${ARROW}`],
     ['Use the bonus squares', 'Green squares multiply a letter, and purple squares multiply the whole word. Your score shows before you play.'],
     ['All eight', 'Use all eight tiles in one turn for 50 extra points. Huzzah!'],
+    ...(APP.rooms ? [['Play someone else', 'Tap Play someone to start a room, and send the code to another phone. Take turns right away, or over several days.']] : []),
     ['Need a hand?', 'Hint shows you a word. Tap any word on the board to see what it means. The question mark opens Help.']
   ];
   function walk(n) {
     const last = n === STEPS.length - 1;
     open(STEPS[n][0], `<p class="soft small">Step ${n + 1} of ${STEPS.length}</p><p>${STEPS[n][1]}</p>${last ? '' : `<button class="btn main" type="button" data-do="walkto" data-n="${n + 1}">Next</button>`}${n ? `<button class="btn" type="button" data-do="walkto" data-n="${n - 1}">Back</button>` : ''}`, last ? 'Start' : 'Skip');
-    allSafe(); Kit.whenClosed(() => store.set('walked', true));
+    allSafe(); Kit.whenClosed(() => { store.set('walked', true); if (invited) setTimeout(fromLink, 60); }); // someone sent a room link
   }
   ACTIONS.walk = () => walk(0); ACTIONS.walkto = button => walk(Number(button.dataset.n));
 
@@ -495,15 +608,16 @@
   APP.context = () => {
     if (!state) return 'Screen: Saved game needs attention'; const g = game(), s = state.settings;
     if (page !== 'game' || !g) return `Screen: First screen. Computer: ${LEVEL[s.level]}. Board: ${s.layout === 'random' ? 'Surprise me' : LAYOUT[s.layout]}`;
-    return `Screen: Game. Computer: ${LEVEL[g.level]}. ${LENGTH[g.length]}. Board: ${LAYOUT[g.layout]}, ${FREQUENCY[g.frequency]}, ${MIX[g.mix]}. Turn ${g.log.length + 1}. Score ${g.scores.join(' to ')}. Bag ${g.bag.length}`;
+    return `Screen: Game. ${room ? 'Playing a person' : `Computer: ${LEVEL[g.level]}`}. ${LENGTH[g.length]}. Board: ${LAYOUT[g.layout]}, ${FREQUENCY[g.frequency]}, ${MIX[g.mix]}. Turn ${g.log.length + 1}. Score ${g.scores.join(' to ')}. Bag ${g.bag.length}`;
   };
   // Another window changed the game. Show the newest one, so an old copy is never saved over it.
-  addEventListener('storage', event => { if (event.key !== data.KEY && event.key !== null) return; clearTimeout(thinking); thinking = 0; placed = []; loaded = data.load(); state = loaded.state; draw(); });
+  addEventListener('storage', event => { if (event.key !== data.KEY && event.key !== null) return; clearTimeout(thinking); thinking = 0; placed = []; room = null; sending = null; loaded = data.load(); state = loaded.state; draw(); });
 
+  takeLink();
   draw();
   if (typeof Back === 'object') Back.start({ back: () => { if (page !== 'game') return false; ACTIONS.home(); return true; }, depth: () => (page === 'game' ? 2 : 1) });
   Kit.startUpdates();
-  if (state && !store.get('walked')) walk(0);
+  if (state && !store.get('walked')) walk(0); else fromLink();
   if (state) getWords().catch(() => {}); // ready before the first game
   navigator.storage?.persist?.().catch(() => {}); // asks the browser not to clear the game when space runs low
 }

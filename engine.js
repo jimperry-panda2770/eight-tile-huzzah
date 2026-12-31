@@ -235,9 +235,10 @@ self.Engine = (() => {
   const take = (rack, letters) => { const left = [...rack]; for (const l of letters) { const at = left.indexOf(l); if (at < 0) return null; left.splice(at, 1); } return left.join(''); };
 
   // Each turn gives back a new game. The one passed in never changes.
+  // The room script has no word list, so it leaves out "tree". The phone has already looked the words up.
   function play(game, tiles, tree) {
     const who = game.turn, result = score(game.board, game.bonus, tiles); if (result.problem) return result;
-    const wrong = result.words.filter(w => !isWord(tree, w.word, { family: game.family })).map(w => w.word); if (wrong.length) return { problem: 'words', wrong };
+    const wrong = result.words.filter(w => tree && !isWord(tree, w.word, { family: game.family })).map(w => w.word); if (wrong.length) return { problem: 'words', wrong };
     const left = take(game.racks[who], tiles.map(([, l]) => (l < 'a' ? l : '?'))); if (left === null) return { problem: 'rack' };
     const need = RACK - left.length, racks = [...game.racks], scores = [...game.scores];
     racks[who] = left + game.bag.slice(0, need); scores[who] += result.total;
@@ -263,7 +264,8 @@ self.Engine = (() => {
     if (!quick || out) for (const p of [0, 1]) scores[p] = Math.max(0, scores[p] - left[p]);
     return { ...game, scores, over: { why: out ? 'out' : quick ? 'quick' : 'quiet', left: quick && !out ? [0, 0] : left, out: out ? who : null, winner: scores[0] === scores[1] ? null : scores[0] > scores[1] ? 0 : 1 } };
   }
-  const unseen = game => { const all = {}; for (const l of game.bag + game.racks[1]) all[l] = (all[l] || 0) + 1; return all; };
+  // The tiles a player can't see: all 88, without the ones on the board and on their own rack.
+  const unseen = game => { const all = Object.fromEntries(Object.entries(TILES).map(([l, [, many]]) => [l, many])); for (const l of game.board.replace(/\./g, '') + game.racks[0]) all[l > 'Z' ? '?' : l]--; return all; };
 
   return { SIZE, CELLS, CENTER, RACK, ALL_EIGHT, QUICK, TILES, EMPTY, LAYOUTS, points, shuffle, bonusFor, readWords, levelOf, isWord, put, run, score, eachMove, think, hint, newGame, play, swap, pass, unseen };
 })();

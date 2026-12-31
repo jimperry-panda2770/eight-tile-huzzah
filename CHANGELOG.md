@@ -5,6 +5,23 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.1.0] - 2026-12-31
+
+### Added
+- Two-player rooms. `rooms.js` talks to the room script, `server/rooms.js` is the script, and `scripts/build-rooms.js` joins it with the game rules. See `docs/rooms.md`.
+- `APP.rooms`, the script's address. With `''` there are no rooms.
+- `#CODE` on the end of the address opens the join screen with the code filled in. It is taken out of the address at once.
+
+### Changed
+- `Engine.play` leaves out the word check when it has no word list, for the script. `Engine.unseen` works from what one player can see.
+- Shared kit 2.2.2 and template 1.3.2.
+
+### Security
+- The script never sends a phone the other player's tiles, the bag, or the other phone's number. Names and codes are covered in feedback pictures, and are never in the feedback details.
+
+### Saved data
+- Shape 2 adds `name`, `player`, `rooms` and `stats.people`. Shape 1 is upgraded when the app opens, and a copy of the original is kept. An earlier version can't open shape 2, and leaves it alone.
+
 ## [1.0.1] - 2026-12-31
 
 ### Changed

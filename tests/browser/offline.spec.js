@@ -10,7 +10,7 @@ test('every file is kept on the device, in this app’s own folder', async ({ pa
 });
 
 test('without a signal it opens, plays, saves and shows every screen', async ({ page, context, site }) => {
-  await site.open(page, { [site.key]: samples[1] }); await site.ready(page); await context.setOffline(true); await page.reload(); await playing(page);
+  await site.open(page, { [site.key]: samples[2] }); await site.ready(page); await context.setOffline(true); await page.reload(); await playing(page);
   await page.locator('[data-cell="82"]').click(); await expect(page.locator('#ksheet .meaning')).toContainText('CARD'); await page.locator('#ksheet .foot .btn').click();
   await page.getByRole('button', { name: /^Hint/ }).click(); await page.getByRole('button', { name: /^Hint/ }).click(); await page.getByRole('button', { name: /^Play/ }).click(); await expect.poll(async () => (await saved(page, site.key)).game.log.length).toBeGreaterThan(2);
   const now = (await saved(page, site.key)).game.scores[0]; expect(now).toBeGreaterThan(18); await page.reload(); await expect(page.getByRole('button', { name: new RegExp(`Keep playing, ${now} to`) })).toBeVisible();
@@ -20,10 +20,10 @@ test('without a signal it opens, plays, saves and shows every screen', async ({ 
 });
 
 test('a backup can be made and brought back without a signal', async ({ page, context, site }) => {
-  await site.open(page, { [site.key]: samples[1] }); await site.ready(page); await context.setOffline(true); await page.reload(); await menu(page, 'Backup');
+  await site.open(page, { [site.key]: samples[2] }); await site.ready(page); await context.setOffline(true); await page.reload(); await menu(page, 'Backup');
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save a backup file' }).click()]); const text = fs.readFileSync(await file.path());
   await page.getByRole('radio', { name: 'Hard' }).check(); await menu(page, 'Backup'); await page.locator('#pick').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: text }); await page.getByRole('button', { name: 'Bring it back' }).click();
-  await expect(page.getByRole('radio', { name: 'Medium' })).toBeChecked(); expect(await saved(page, site.key)).toEqual(JSON.parse(samples[1]));
+  await expect(page.getByRole('radio', { name: 'Medium' })).toBeChecked(); expect(await saved(page, site.key)).toEqual(JSON.parse(samples[2]));
 });
 
 test('Chromium says the app can be installed', async ({ page, context, site }) => {
