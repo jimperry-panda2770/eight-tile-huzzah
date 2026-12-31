@@ -48,7 +48,8 @@ self.APP = {
     { version: '1.3.0', date: 'December 31, 2026', main: 'Look back at the games you’ve finished.', items: [
       'Tap Your results, then Past games. See who you played, both scores, who won and the finished board.',
       'Tap a word on an old board to see what it means.',
-      'Finished games are kept for 3 days, up to 50. Then they clear by themselves. Your results stay.'
+      'Finished games are kept for 3 days, up to 50. Then they clear by themselves. Your results stay.',
+      'Tap the star at the top of a game to make it a favorite. Favorites stay until you delete them.'
     ] },
     { version: '1.2.0', date: 'December 31, 2026', main: 'A new name, Eight Tile, and your current games on the first screen.', items: [
       'The game is now called Eight Tile. Your games and results are all still here.',

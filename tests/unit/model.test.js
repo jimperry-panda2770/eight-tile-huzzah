@@ -46,13 +46,14 @@ test('a new game against the computer is saved and opened again', () => { const 
 
 test('1.2.0 is upgraded, and a finished room game becomes the first past game', () => {
   const before = JSON.parse(samples[3]); before.rooms[0].game.over = { why: 'quiet', winner: 0, out: null, left: [9, 8] }; const text = JSON.stringify(before), storage = new FakeStorage({ [KEY]: text }), data = make(storage), { status, state } = data.load(); assert.equal(status, 'upgraded'); assert.equal(storage.getItem(data.copies()[0].key), text);
-  assert.deepEqual(plain(state), { ...before, schema: 4, past: [{ at: before.rooms[0].at, person: true, other: 'Bo', game: before.rooms[0].game }] });
+  assert.deepEqual(plain(state), { ...before, schema: 4, past: [{ at: before.rooms[0].at, person: true, other: 'Bo', fav: false, game: before.rooms[0].game }] });
   assert.deepEqual(plain(make(new FakeStorage({ [KEY]: samples[3] })).load().state), { ...JSON.parse(samples[3]), schema: 4, past: [] });
   for (let at = 1; at < 5; at++) { const again = new FakeStorage({ [KEY]: text }); again.failOn = (_k, _v, n) => n >= at; if (make(again).load().status === 'failed') assert.equal(again.getItem(KEY), text); }
 });
 test('finished games are kept for 3 days, newest first, and never more than 50', () => {
   const now = 1798740000000, hour = 3600000, at = hours => ({ at: now - hours * hour }), kept = list => plain(Model.recent(list, now)).map(p => (now - p.at) / hour); assert.deepEqual(kept([at(1), at(80), at(71), at(0), at(72)]), [0, 1, 71]);
   assert.equal(Model.recent(Array.from({ length: 60 }, (_, i) => at(i / 10)), now).length, 50); assert.equal(Model.recent(Array.from({ length: 60 }, (_, i) => at(i / 10)), now)[49].at, now - 4.9 * hour); assert.deepEqual([Model.DAYS, Model.PAST], [3, 50]);
+  const mixed = [...Array.from({ length: 60 }, (_, i) => at(i / 10)), { ...at(900), fav: true }, { ...at(100), fav: true }]; const left = Model.recent(mixed, now); assert.equal(left.length, 52); assert.deepEqual(plain(left).filter(p => p.fav).map(p => (now - p.at) / hour), [100, 900]);
 });
-const pastBreaks = { 'a past game that isn’t finished': s => { s.past[0].game.over = null; }, 'code in a past name': s => { s.past[0].other = '<b>x'; }, 'a past game with no day': s => { delete s.past[0].at; }, 'more than 50 past games': s => { s.past = Array(51).fill(s.past[0]); }, 'no list of past games': s => { delete s.past; } };
+const pastBreaks = { 'a past game that isn’t finished': s => { s.past[0].game.over = null; }, 'code in a past name': s => { s.past[0].other = '<b>x'; }, 'a past game with no day': s => { delete s.past[0].at; }, 'too many past games': s => { s.past = Array(101).fill(s.past[0]); }, 'no list of past games': s => { delete s.past; } };
 for (const [name, spoil] of Object.entries(pastBreaks)) test(`${name} is noticed`, () => { const state = JSON.parse(samples[4]); spoil(state); assert.throws(() => Model.tidy(state)); });

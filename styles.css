@@ -192,7 +192,11 @@ header.top .code.code { display: block; width: auto; min-width: 0; max-width: 10
 #ksheet .oldboard > .a { background: #5dcaa5; } #ksheet .oldboard > .b { background: #0f6e56; } #ksheet .oldboard > .c { background: #afa9ec; } #ksheet .oldboard > .d { background: #534ab7; } #ksheet .oldboard > .s { background: #ffd166; }
 #ksheet .oldboard > b { background: var(--tile); color: var(--tileI); font-weight: 800; } #ksheet .oldboard > b.blank { background: #fff3d1; font-style: italic; }
 #ksheet .oldboard b { cursor: pointer; line-height: 1; }
-#ksheet .when { text-align: center; }
+#ksheet .when { text-align: center; } #ksheet .favnote:empty { display: none; }
+#ksheet .fav[aria-pressed=true] .ico { fill: #f0b429; }
+#ksheet .bar:has(.fav) { gap: .2rem; } #ksheet .bar:has(.fav) h2 { min-width: 0; font-size: min(1.4rem, 5.6vw); line-height: 1.15; overflow-wrap: normal; } #ksheet .bar:has(.fav) .round { width: 44px; height: 44px; margin: 0; }
+#ksheet .people b span { display: inline; }
+#ksheet .people b .ico { width: 1.1em; height: 1.1em; margin-right: .25em; vertical-align: -.15em; fill: #f0b429; }
 
 /* Playing a person */
 .home .duo .btn { padding-inline: .4rem; font-size: min(1.0625rem, 4.4vw); gap: min(.5rem, 1.6vw); } .home .duo .ico { width: min(1.6rem, 6vw); height: min(1.6rem, 6vw); }

@@ -9,7 +9,7 @@ async function start(page, site) { await watch(page); const got = await withInbo
 // Every action that opens a screen, with words that should show. A new action has to be added to one of these two lists, or this test fails.
 const SCREENS = { past: 'Past games', menu: 'Menu', help: 'Help', walk: 'Welcome', privacy: 'Privacy', backups: 'Backup', look: 'Colors and text size', credits: 'About this app', news: 'What’s new', install: 'Put it on your phone', share: 'Share this app', words: 'Words', settings: 'Settings', boards: 'Board', results: 'Your results', swap: 'Swap tiles', tilesleft: 'Tiles you can’t see', ending: '', newgame: '', erase: '', setaside: '', tasks: '', vote: '', beta: '', betanew: '' };
 const NOT_SCREENS = ['read', 'feedback', 'close', 'askyes', 'grown', 'sharelink', 'installnow', 'apps', 'later', 'reload', 'update', 'check', 'taskdone', 'tasklater', 'saveraw', 'backup', 'bringback', 'walkto', 'home', 'resume', 'again', 'sameboard', 'shuffle', 'undo', 'play', 'hint', 'doswap', 'dopass', 'meaning', 'sayword', 'betagood', 'betabad',
-  'people', 'current', 'endgame', 'pastgame', 'pastdelete', 'pastclear', 'rename', 'openroom', 'startroom', 'joinroom', 'room', 'invite', 'leaveroom']; // rooms.spec.js checks these, with two phones
+  'people', 'current', 'endgame', 'pastgame', 'pastdelete', 'pastfav', 'pastclear', 'rename', 'openroom', 'startroom', 'joinroom', 'room', 'invite', 'leaveroom']; // rooms.spec.js checks these, with two phones
 
 // The only thing anyone types here is a word to look up. In a sheet, it stays covered.
 test('no screen shows a made-up private detail in the picture', async ({ page, site }) => {

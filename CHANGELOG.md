@@ -8,7 +8,7 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 ## [1.3.0] - 2026-12-31
 
 ### Added
-- Past games, from Your results. `Model.recent` keeps finished games for 3 days, and never more than 50. Older ones are cleared when the first screen or the list opens.
+- Past games, from Your results. `Model.recent` keeps finished games for 3 days, and never more than 50. Favorites stay until they are deleted one by one, also up to 50. Older ones are cleared when the first screen or the list opens.
 
 ### Security
 - The other player's name in a past game is only on this device, and is covered in feedback pictures.
