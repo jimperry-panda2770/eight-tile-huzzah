@@ -133,9 +133,9 @@
   /* ---------- The game screen ---------- */
   function drawGame() {
     clearDrag();
-    main.innerHTML = `${header()}<main id="main" class="game" data-safe><h1 class="sr" tabindex="-1">Game</h1><div class="field"><div class="board" role="grid" aria-label="Board"></div></div><div class="scores"></div><div class="status" role="status" aria-live="polite"></div><div class="rack" role="group" aria-label="Your tiles"></div><div class="tools" role="group" aria-label="Actions"></div></main>`;
+    main.innerHTML = `${header()}<main id="main" class="game" data-safe><h1 class="sr" tabindex="-1">Game</h1><div class="arena"><div class="board" role="grid" aria-label="Board"></div></div><div class="scores"></div><div class="status" role="status" aria-live="polite"></div><div class="rack" role="group" aria-label="Your tiles"></div><div class="tools" role="group" aria-label="Actions"></div></main>`;
     // On a phone the scores come first. The order in the page stays the same, so wide screens can put the board beside them.
-    if (!wide.matches) $('.game').insertBefore($('.scores'), $('.field'));
+    if (!wide.matches) $('.game').insertBefore($('.scores'), $('.arena'));
     const board = $('.board'); board.innerHTML = Array.from({ length: Engine.CELLS }, (_, i) => `<button class="cell" type="button" data-cell="${i}" tabindex="-1"></button>`).join('');
     size(); drawAll();
   }

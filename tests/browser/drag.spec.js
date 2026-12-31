@@ -77,3 +77,8 @@ test('the walkthrough shows how to spell with the arrow', async ({ page, site })
   for (let i = 0; i < 2; i++) await sheet.getByRole('button', { name: 'Next' }).tap();
   await expect(sheet).toContainText('Spell a whole word'); await expect(sheet.locator('.demo')).toHaveCount(3);
 });
+
+test('the search box in Help is a normal size', async ({ page, site }) => {
+  await start(page, site); await page.getByRole('button', { name: 'Help', exact: true }).tap();
+  expect((await page.locator('#ksheet .field').boundingBox()).height).toBeLessThan(90);
+});
