@@ -2,7 +2,7 @@
 // Finds mistakes in the code. Run with: npm run lint. The rules are listed here, so no extra packages are needed.
 const names = list => Object.fromEntries(list.split(/\s+/).map(name => [name, 'readonly']));
 
-const browser = names('self window document navigator location localStorage indexedDB caches crypto fetch console matchMedia getComputedStyle addEventListener setTimeout clearTimeout setInterval clearInterval requestAnimationFrame structuredClone URL Blob FormData Event MessageChannel AbortSignal Request Response SpeechSynthesisUtterance Image Audio Storage DOMException MutationObserver NodeFilter innerWidth innerHeight history HTMLDialogElement CanvasRenderingContext2D Path2D dispatchEvent File FileReader TextEncoder TextDecoder');
+const browser = names('self window document navigator location localStorage indexedDB caches crypto fetch console matchMedia getComputedStyle AudioContext addEventListener setTimeout clearTimeout setInterval clearInterval requestAnimationFrame structuredClone URL Blob FormData Event MessageChannel AbortSignal Request Response SpeechSynthesisUtterance Image Audio Storage DOMException MutationObserver NodeFilter innerWidth innerHeight history HTMLDialogElement CanvasRenderingContext2D Path2D dispatchEvent File FileReader TextEncoder TextDecoder');
 const node = names('require module process __dirname console setTimeout clearTimeout setInterval clearInterval Buffer URL structuredClone fetch AbortSignal');
 
 const rules = {
@@ -24,7 +24,7 @@ module.exports = [
   // qrcode.js is other people's code, kept exactly as it came.
   { ignores: ['node_modules/', 'test-results/', 'playwright-report/', 'blob-report/', 'qrcode.js'] },
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
-  { files: ['*.js', 'optional/**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'script', globals: { ...browser, ...names('APP Data Model Kit Beta IdbStore') } }, rules: { ...rules, 'no-console': 'error' } },
+  { files: ['*.js', 'optional/**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'script', globals: { ...browser, ...names('APP Data Engine Model Kit Beta IdbStore') } }, rules: { ...rules, 'no-console': 'error' } },
   // The shared files are written as "const Working = …", so the app can use the name.
   { files: ['*.js', 'optional/**/*.js'], ignores: ['working.js'], languageOptions: { globals: names('Working') } },
   { files: ['*.js'], ignores: ['back.js', 'vote.js', 'snapshot.js'], languageOptions: { globals: names('Back Vote Snapshot') } },
@@ -34,5 +34,5 @@ module.exports = [
   { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js', 'tests/**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'commonjs', globals: node }, rules },
   { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js'], rules: { 'no-console': 'off' } },
   // Browser tests hand some code to the page, so they use page names too.
-  { files: ['tests/browser/**/*.js'], languageOptions: { globals: { ...browser, ...names('APP Data Model Kit Beta IdbStore Working Saves Back Vote Snapshot') } } }
+  { files: ['tests/browser/**/*.js'], languageOptions: { globals: { ...browser, ...names('APP Data Engine Model Kit Beta IdbStore Working Saves Back Vote Snapshot') } } }
 ];

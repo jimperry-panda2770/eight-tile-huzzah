@@ -1,53 +1,74 @@
 'use strict';
-/* What THIS app saves. Replace it with your own app's information.
-   Raise "schema" every time the saved shape changes, and add a step to "migrations". Never edit an old step.
-
-   The example is a simple list. Shapes 1 and 2 were never published. They are here as worked examples
-   of upgrades, and the tests use them to prove that older information survives. */
+/* What this app saves: the game being played, how the player likes to play, and their results.
+   Raise "schema" every time the saved shape changes, and add a step to "migrations". Never edit an old step. */
 self.Model = (() => {
-  const SCHEMA = 3, MOST = 2000, LONGEST = 200;
+  const SCHEMA = 1;
   const isObject = x => !!x && typeof x === 'object' && !Array.isArray(x);
-  const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+  const count = x => Number.isInteger(x) && x >= 0 && x < 1e7;
+  const need = (good, why) => { if (!good) throw new Error(why); };
+  const CHOICES = { level: ['easy', 'medium', 'hard'], length: ['full', 'quick'], layout: ['random', ...Engine.LAYOUTS], frequency: ['light', 'standard', 'loaded'], mix: ['balanced', 'letters', 'words'], hints: [0, 3, 6, 99], timer: [0, 60, 120, 180, 300] };
+  const settings = () => ({ level: 'easy', length: 'full', layout: 'random', frequency: 'standard', mix: 'balanced', hints: 3, timer: 0, family: true, sound: true });
+  const stats = () => ({ played: 0, won: 0, streak: 0, longest: 0, best: 0, word: null, eights: 0, levels: { easy: [0, 0], medium: [0, 0], hard: [0, 0] } });
 
-  const clean = text => String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, LONGEST);
-
-  function sameCount(before, after) {
-    if (before.length !== after.length) throw new Error(`Started with ${before.length} items and ended with ${after.length}.`);
-    return after;
+  function tidySettings(value) {
+    need(isObject(value), 'The settings are missing.');
+    const out = {};
+    for (const [name, choices] of Object.entries(CHOICES)) { need(choices.includes(value[name]), `The setting ${name} is unusable.`); out[name] = value[name]; }
+    for (const name of ['family', 'sound']) { need(typeof value[name] === 'boolean', `The setting ${name} is unusable.`); out[name] = value[name]; }
+    return out;
+  }
+  function tidyStats(value) {
+    need(isObject(value) && isObject(value.levels), 'The results are missing.');
+    const out = {};
+    for (const name of ['played', 'won', 'streak', 'longest', 'best', 'eights']) { need(count(value[name]), `The result ${name} is unusable.`); out[name] = value[name]; }
+    need(value.word === null || (Array.isArray(value.word) && /^[A-Z]{2,13}$/.test(value.word[0]) && count(value.word[1])), 'The best word is unusable.');
+    out.word = value.word && [value.word[0], value.word[1]]; out.levels = {};
+    for (const level of CHOICES.level) { const pair = value.levels[level]; need(Array.isArray(pair) && pair.length === 2 && pair.every(count), 'The results for a level are unusable.'); out.levels[level] = [...pair]; }
+    return out;
+  }
+  function tidyLog(entry) {
+    need(isObject(entry) && [0, 1].includes(entry.who), 'A turn is unusable.');
+    if (entry.type === 'pass') return { who: entry.who, type: 'pass' };
+    if (entry.type === 'swap') { need(count(entry.many), 'A swap is unusable.'); return { who: entry.who, type: 'swap', many: entry.many }; }
+    need(entry.type === 'play' && count(entry.total) && Array.isArray(entry.words) && Array.isArray(entry.cells), 'A turn is unusable.');
+    need(entry.words.every(w => Array.isArray(w) && /^[A-Z]{2,13}$/.test(w[0]) && count(w[1])) && entry.cells.every(c => count(c) && c < Engine.CELLS), 'A turn has unusable words.');
+    return { who: entry.who, type: 'play', words: entry.words.map(w => [w[0], w[1]]), total: entry.total, cells: [...entry.cells], all: entry.all === true };
+  }
+  function tidyGame(value) {
+    if (value === null) return null;
+    need(isObject(value), 'The game is unusable.');
+    for (const name of ['level', 'length', 'frequency', 'mix']) need(CHOICES[name].includes(value[name]), `The game’s ${name} is unusable.`);
+    need(Engine.LAYOUTS.includes(value.layout), 'The game’s layout is unusable.');
+    need(new RegExp(`^[abcd.*]{${Engine.CELLS}}$`).test(value.bonus) && new RegExp(`^[A-Za-z.]{${Engine.CELLS}}$`).test(value.board), 'The board is unusable.');
+    need(/^[A-Z?]*$/.test(value.bag) && Array.isArray(value.racks) && value.racks.length === 2 && value.racks.every(r => /^[A-Z?]{0,8}$/.test(r)), 'The tiles are unusable.');
+    // Every one of the 88 tiles has to be somewhere, once.
+    const now = {}; for (const l of value.board.replace(/\./g, '').replace(/[a-z]/g, '?') + value.bag + value.racks.join('')) now[l] = (now[l] || 0) + 1;
+    need(Object.entries(Engine.TILES).every(([l, [, many]]) => now[l] === many), 'The tiles don’t add up.');
+    need(Array.isArray(value.scores) && value.scores.length === 2 && value.scores.every(count), 'The scores are unusable.');
+    need([0, 1].includes(value.turn) && count(value.quiet) && count(value.hints) && Array.isArray(value.log), 'The turn is unusable.');
+    const over = value.over; need(over === null || (isObject(over) && ['out', 'quick', 'quiet'].includes(over.why) && [null, 0, 1].includes(over.winner) && [null, 0, 1].includes(over.out) && Array.isArray(over.left) && over.left.length === 2 && over.left.every(count)), 'The ending is unusable.');
+    return {
+      level: value.level, length: value.length, layout: value.layout, frequency: value.frequency, mix: value.mix, family: value.family !== false, bonus: value.bonus, board: value.board, bag: value.bag,
+      racks: [...value.racks], scores: [...value.scores], turn: value.turn, quiet: value.quiet, hints: value.hints, log: value.log.map(tidyLog),
+      over: over && { why: over.why, winner: over.winner, out: over.out, left: [...over.left] }
+    };
   }
 
   return {
-    id: APP.id, schema: SCHEMA, LONGEST, MOST, clean,
-    fresh: () => ({ schema: SCHEMA, items: [] }),
-    schemaOf: value => (Array.isArray(value) ? 1 : value?.schema),
-
-    // Each step receives a copy of the older shape and returns the next one. If a step throws, the original is kept.
-    migrations: {
-      // 1 was a plain list of words: ["Milk", "Bread"]
-      2: old => ({ schema: 2, items: sameCount(old, old.map(text => ({ text: String(text), done: false }))) }),
-      // 2 had no ids and no dates: { schema: 2, items: [{ text, done }] }
-      3: old => ({ schema: 3, items: sameCount(old.items, old.items.map(i => ({ id: newId(), text: i.text, done: i.done === true, made: null }))) })
-    },
-
-    /* Checks everything, and builds a new clean object with only the parts we know.
-       It throws when something is wrong. It never drops an item quietly. */
+    id: APP.id, schema: SCHEMA, CHOICES,
+    fresh: () => ({ schema: SCHEMA, game: null, settings: settings(), stats: stats() }),
+    schemaOf: value => value?.schema,
+    migrations: {},
+    /* Checks everything, and builds a new clean object with only the parts we know. It throws when something is wrong. */
     tidy(value) {
-      if (!isObject(value) || value.schema !== SCHEMA || !Array.isArray(value.items)) throw new Error('This is not a list from this app.');
-      if (value.items.length > MOST) throw new Error('There are too many items.');
-      const seen = new Set();
-      return {
-        schema: SCHEMA,
-        items: value.items.map(i => {
-          if (!isObject(i) || typeof i.id !== 'string' || !/^[\w-]{1,64}$/.test(i.id) || seen.has(i.id)) throw new Error('An item has a missing or repeated id.');
-          if (typeof i.text !== 'string' || !i.text.trim()) throw new Error('An item has no words.');
-          if (typeof i.done !== 'boolean') throw new Error('An item is neither done nor not done.');
-          if (i.made !== null && !Number.isFinite(i.made)) throw new Error('An item has an unusable date.');
-          seen.add(i.id);
-          return { id: i.id, text: i.text, done: i.done, made: i.made };
-        })
-      };
+      need(isObject(value) && value.schema === SCHEMA, 'This was not saved by this game.');
+      return { schema: SCHEMA, game: tidyGame(value.game), settings: tidySettings(value.settings), stats: tidyStats(value.stats) };
     },
-
-    newItem: (text, made = Date.now()) => ({ id: newId(), text: clean(text), done: false, made })
+    // Adds a finished game to the results. The player is always 0.
+    record(old, game) {
+      const won = game.over.winner === 0, mine = game.log.filter(e => e.who === 0 && e.type === 'play'), top = mine.flatMap(e => e.words).reduce((best, w) => (!best || w[1] > best[1] ? w : best), old.word);
+      const streak = won ? old.streak + 1 : 0, levels = structuredClone(old.levels); levels[game.level][0]++; if (won) levels[game.level][1]++;
+      return { played: old.played + 1, won: old.won + (won ? 1 : 0), streak, longest: Math.max(old.longest, streak), best: Math.max(old.best, game.scores[0]), word: top && [...top], eights: old.eights + mine.filter(e => e.all).length, levels };
+    }
   };
 })();
