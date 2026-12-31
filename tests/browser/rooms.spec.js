@@ -8,20 +8,20 @@ const { Engine } = load('boards.js', 'engine.js'), tree = Engine.readWords(fs.re
 async function phone(browser, site, room, info, name, before = {}) {
   const context = await browser.newContext({ ...info.project.use, serviceWorkers: 'block' }), page = await context.newPage(); page.problems = []; page.on('pageerror', e => page.problems.push(e.message)); await watch(page);
   await context.route(url => url.origin === 'https://script.google.com', route => { if (room.off) return route.abort(); room.asked.push(route.request().postData()); return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(room.g.post(route.request().postData())) }); });
-  await site.open(page, { [site.key]: JSON.stringify({ ...JSON.parse(samples[2]), game: null, rooms: [], player: '', name, ...before }) }); return page;
+  await site.open(page, { [site.key]: JSON.stringify({ ...JSON.parse(samples[3]), game: null, rooms: [], player: '', name, ...before }) }); return page;
 }
 const ready = site => { site.edit('version.js', /rooms: '[^']*'/, `rooms: '${ADDRESS}'`); return { g: google(), asked: [], off: false }; };
 const go = (page, name) => page.locator('#ksheet').getByRole('button', { name }).click();
 async function start(page) { await page.locator('.home [data-do=people]').click(); await go(page, 'Start a new room'); await expect(page.locator('#sheet-title')).toHaveText(/^Room [A-Z]+\d\d$/); await quiet(page); return (await page.locator('#sheet-title').textContent()).slice(5); }
 const quiet = page => expect(page.locator('dialog.working[open]')).toHaveCount(0, { timeout: 8000 });
 async function join(page, code) { await page.locator('.home [data-do=people]').click(); await go(page, 'Join with a code'); await page.locator('#roomcode').fill(code.toLowerCase()); await go(page, 'Join'); await expect(page.locator('.rack button').first()).toBeVisible(); await quiet(page); }
-async function pair(browser, site, info) { const room = ready(site), ann = await phone(browser, site, room, info, 'Ann'), code = await start(ann); await ann.keyboard.press('Escape'); const bo = await phone(browser, site, room, info, 'Bo'); await join(bo, code); return { room, ann, bo, code }; }
+async function pair(browser, site, info) { const room = ready(site), ann = await phone(browser, site, room, info, 'Ann'), code = await start(ann); await ann.keyboard.press('Escape'); const bo = await phone(browser, site, room, info, 'Bo'); await join(bo, code); const g = kept(room).game; if (!Engine.hint(tree, { board: g.board, bonus: g.bonus, rack: g.racks[g.turn], family: true })) return pair(browser, site, info); return { room, ann, bo, code }; } // deals again when the first rack has no word
 const view = page => page.evaluate(k => JSON.parse(localStorage.getItem(k)).rooms[0], `${require('./site.js').APP.id}.data`);
 const kept = room => JSON.parse(room.g.rows[1][2]);
 const turnOf = async r => ((await view(r.ann)).game.turn === 0 ? [r.ann, r.bo] : [r.bo, r.ann]);
 // Puts a real word on the board by tapping, as a person would, without playing it.
 async function word(page) {
-  const { game: g } = await view(page), best = Engine.hint(tree, { board: g.board, bonus: g.bonus, rack: g.racks[0], family: g.family }), used = new Set();
+  const { game: g } = await view(page), ask = { board: g.board, bonus: g.bonus, rack: g.racks[0], family: g.family }, best = Engine.hint(tree, ask) || Engine.think(tree, { ...ask, bag: 0, level: 'hard' }), used = new Set();
   for (const [cell, letter] of best.tiles) { const slot = [...g.racks[0]].findIndex((l, i) => !used.has(i) && l === (letter > 'Z' ? '?' : letter)); used.add(slot); await page.locator(`.rack [data-slot="${slot}"]`).click(); await page.locator(`[data-cell="${cell}"]`).click(); if (letter > 'Z') await page.locator(`#ksheet [data-letter="${letter.toUpperCase()}"]`).click(); }
   return best;
 }
@@ -52,13 +52,13 @@ test('a finished game counts once, and Play again starts the next on both phones
 });
 
 test('a room is kept when the game is closed, and shows whose turn it is', async ({ browser, site }, info) => {
-  const r = await pair(browser, site, info), [now, next] = await turnOf(r); await next.locator('[data-do=home]').click(); await word(now); await play(now); await next.goto(site.url); const button = next.locator('.home [data-do=people]'); await expect(button).toContainText('Your turn', { timeout: 9000 });
+  const r = await pair(browser, site, info), [now, next] = await turnOf(r); await next.locator('[data-do=home]').click(); await word(now); await play(now); await next.goto(site.url); const button = next.locator('.home [data-do=current]'); await expect(button).toContainText('Your turn', { timeout: 9000 });
   await button.click(); await next.locator('#ksheet [data-do=openroom]').click(); await expect(next.locator('.status')).toContainText('Your turn');
 });
 
 test('leaving tells the other player, and clears the room when both have gone', async ({ browser, site }, info) => {
-  const r = await pair(browser, site, info); await r.ann.locator('.scores [data-do=room]').click(); await go(r.ann, 'Leave the room'); await go(r.ann, 'Leave'); await expect(r.ann.locator('.home')).toBeVisible(); expect((await saved(r.ann, site.key)).rooms).toEqual([]);
-  await expect.poll(async () => { await r.bo.evaluate(() => dispatchEvent(new Event('online'))); return r.bo.locator('.status').textContent(); }, { timeout: 20000 }).toContain('left this game'); await r.bo.locator('.scores [data-do=room]').click(); await go(r.bo, 'Leave the room'); await go(r.bo, 'Leave'); await expect(r.bo.locator('.home')).toBeVisible(); expect(r.room.g.rows.length).toBe(1);
+  const r = await pair(browser, site, info); await r.ann.locator('header [data-do=room]').click(); await go(r.ann, 'End this game'); await go(r.ann, 'End it'); await expect(r.ann.locator('.home')).toBeVisible(); expect((await saved(r.ann, site.key)).rooms).toEqual([]);
+  await expect.poll(async () => { await r.bo.evaluate(() => dispatchEvent(new Event('online'))); return r.bo.locator('.status').textContent(); }, { timeout: 20000 }).toContain('ended this game'); await r.bo.locator('header [data-do=room]').click(); await go(r.bo, 'Leave the room'); await go(r.bo, 'Leave'); await expect(r.bo.locator('.home')).toBeVisible(); expect(r.room.g.rows.length).toBe(1);
 });
 
 test('a room link fills in the code, asks a name first, and leaves the address clean', async ({ browser, site }, info) => {
@@ -78,8 +78,8 @@ test('pictures for feedback and its details never hold a name or a code', async 
 });
 
 test('a game with the computer goes on beside a room', async ({ browser, site }, info) => {
-  const room = ready(site), page = await phone(browser, site, room, info, 'Ann', { game: JSON.parse(samples[2]).game }); await start(page); await page.keyboard.press('Escape'); await page.locator('[data-do=home]').click(); await page.getByRole('button', { name: /Keep playing, 18 to 12/ }).click(); await expect(page.locator('.scores')).toContainText('Computer'); await expect(page.locator('[data-cell="82"] .tile')).toBeVisible();
-  const state = await saved(page, site.key); expect(state.game).toEqual(JSON.parse(samples[2]).game); expect(state.rooms.length).toBe(1);
+  const room = ready(site), page = await phone(browser, site, room, info, 'Ann', { game: JSON.parse(samples[3]).game }); await start(page); await page.keyboard.press('Escape'); await page.locator('[data-do=home]').click(); await page.getByRole('button', { name: /Keep playing, 18 to 12/ }).click(); await expect(page.locator('.scores')).toContainText('Computer'); await expect(page.locator('[data-cell="82"] .tile')).toBeVisible();
+  const state = await saved(page, site.key); expect(state.game).toEqual(JSON.parse(samples[3]).game); expect(state.rooms.length).toBe(1);
 });
 
 for (const [width, height] of [[320, 568], [360, 640], [390, 780], [1280, 720]]) test(`room screens fit at ${width} by ${height}, with long names and the largest text`, async ({ browser, site }, info) => {
@@ -98,4 +98,35 @@ test('only a real room code in the address opens the join screen', async ({ page
 test('with no signal it stops asking and says so, and catches up when the signal is back', async ({ browser, site }, info) => {
   const r = await pair(browser, site, info), [, next] = await turnOf(r); await next.context().setOffline(true); await next.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await expect(next.locator('.status')).toContainText('No signal', { timeout: 9000 });
   await next.context().setOffline(false); await expect(next.locator('.status')).not.toContainText('No signal', { timeout: 9000 });
+});
+
+test('the room code is at the top of the game, and the first screen lists current games', async ({ browser, site }, info) => {
+  const r = await pair(browser, site, info), [now] = await turnOf(r); await expect(now.locator('header .code')).toHaveText(`Room ${r.code}`); await now.locator('header .code').click(); await expect(now.locator('#sheet-title')).toHaveText(`Room ${r.code}`); await now.keyboard.press('Escape');
+  await now.locator('[data-do=home]').click(); await expect(now.locator('.home [data-do=current]')).toContainText('Your turn'); await now.locator('.home [data-do=current]').click(); const line = now.locator('#ksheet .people .go'); await expect(line).toContainText(r.code); await expect(line).toContainText(now === r.ann ? 'Bo' : 'Ann'); await expect(line).toContainText('0 to 0'); expect(await line.evaluate(b => new Set([b, ...b.querySelectorAll('small, b')].map(x => getComputedStyle(x).color)).size)).toBe(1);
+});
+
+test('words can be tried while waiting, and stay put when the turn comes', async ({ browser, site }, info) => {
+  const r = await pair(browser, site, info), [now, next] = await turnOf(r); await now.waitForTimeout(100); const best = await word(now); const used = new Set(best.tiles.map(t => t[0])), clear = [0, 1, 2].find(c => !used.has(c));
+  await next.locator('.rack [data-slot="0"]').click(); await next.locator(`[data-cell="${clear}"]`).click(); if (await next.locator('#ksheet .letters').isVisible()) await next.locator('#ksheet [data-letter="E"]').click(); await expect(next.locator('.cell .fresh')).toHaveCount(1);
+  await next.locator('.tools [data-do=play]').click(); await expect(next.locator('#ktoast')).toContainText('not your turn yet'); expect(kept(r.room).game.log.length).toBe(0); await play(now);
+  await expect(next.locator('#ktoast')).toContainText('Your turn', { timeout: 9000 }); await expect(next.locator('.cell .fresh')).toHaveCount(1); await expect(next.locator('.rack button')).toHaveCount(7); expect(r.ann.problems.concat(r.bo.problems)).toEqual([]);
+});
+
+test('tiles go back when the other player uses the same squares', async ({ browser, site }, info) => {
+  const r = await pair(browser, site, info), [now, next] = await turnOf(r), best = await word(now); await next.locator('.rack [data-slot="0"]').click(); await next.locator(`[data-cell="${best.tiles[0][0]}"]`).click(); if (await next.locator('#ksheet .letters').isVisible()) await next.locator('#ksheet [data-letter="E"]').click(); await expect(next.locator('.cell .fresh')).toHaveCount(1);
+  await play(now); await expect(next.locator('#ktoast')).toContainText('back on your rack', { timeout: 9000 }); await expect(next.locator('.cell .fresh')).toHaveCount(0); await expect(next.locator('.rack button')).toHaveCount(8);
+});
+
+test('ending a room game tells the other player, counts for nobody, and clears both phones', async ({ browser, site }, info) => {
+  const r = await pair(browser, site, info), [now, next] = await turnOf(r); await word(now); await play(now); await expect(now.locator('.status')).toContainText('Waiting for'); await menu(now, 'End this game'); await go(now, 'End it'); await expect(now.locator('.home')).toBeVisible();
+  await expect.poll(async () => { await next.evaluate(() => dispatchEvent(new Event('online'))); return next.locator('.status').textContent(); }, { timeout: 20000 }).toContain('ended this game'); await next.locator('[data-do=home]').click(); await expect.poll(() => r.room.g.rows.length).toBe(1);
+  for (const p of [now, next]) { const s = await saved(p, site.key); expect(s.rooms).toEqual([]); expect(s.stats.people).toEqual([2, 1]); }
+});
+
+test('a room started before 1.2.0 keeps its tiles', async ({ browser, site }, info) => {
+  const r = await pair(browser, site, info), row = r.room.g.rows[1], room = JSON.parse(row[2]); delete room.game.tiles; room.rev++; row[2] = JSON.stringify(room); r.room.g.cache.delete(r.code); const [now] = await turnOf(r); await word(now); await play(now); await expect(now.locator('.status')).toContainText('Waiting for'); expect((await view(now)).game.tiles).toBe(1);
+});
+
+test('a long room code fits at the top of a small phone', async ({ browser, site }, info) => {
+  const r = await pair(browser, site, info); await r.ann.setViewportSize({ width: 320, height: 568 }); for (const text of ['normal', 'xxl']) { await r.ann.evaluate(t => { document.documentElement.dataset.text = t; document.querySelector('header .code span').textContent = 'SPARROW42'; }, text); expect(await r.ann.evaluate(() => { const c = document.querySelector('header .code'); return c.scrollWidth - c.clientWidth; })).toBeLessThanOrEqual(0); expect((await r.ann.locator('header .code').boundingBox()).width).toBeGreaterThan(60); }
 });

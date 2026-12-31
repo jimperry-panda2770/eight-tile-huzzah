@@ -27,7 +27,7 @@ self.Rooms = (() => {
     return {
       code: view.code, round: view.round, rev: view.rev, joined: view.joined === true, name: tidyName(view.name), other: tidyName(view.other), gone: view.gone === 1, counted: same ? old.counted : false, at: Date.now(),
       game: {
-        level: 'easy', length: g.length, layout: g.layout, frequency: g.frequency, mix: g.mix, family: g.family, bonus: g.bonus, board: g.board, bag: '?'.repeat(g.bag), racks: [inOrder(g.rack, same ? old.game.racks[0] : ''), '?'.repeat(g.theirs)],
+        tiles: g.tiles === undefined ? 1 : g.tiles, level: 'easy', length: g.length, layout: g.layout, frequency: g.frequency, mix: g.mix, family: g.family, bonus: g.bonus, board: g.board, bag: '?'.repeat(g.bag), racks: [inOrder(g.rack, same ? old.game.racks[0] : ''), '?'.repeat(g.theirs)],
         scores: g.scores, turn: g.turn, quiet: g.quiet, hints: same ? old.game.hints : 0, log: g.log, over: g.over
       }
     };

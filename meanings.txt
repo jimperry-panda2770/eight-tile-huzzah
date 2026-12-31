@@ -2340,6 +2340,7 @@ ally na friendly nation
 allying =ally
 allyl nthe univalent unsaturated organic radical C3H5
 allyls =allyl
+allyship xStanding up for a group you aren’t part of
 almanac nan annual publication including weather forecasts and other miscellaneous information…
 almanacs =almanac
 almandine na purple variety of the ruby spinel
@@ -4386,6 +4387,7 @@ arnicas =arnica
 aroid nany plant of the family Araceae
 aroids =aroid
 aroma nany property detected by the olfactory system
+aromantic xFeeling little or no romantic love
 aromas =aroma
 aromatherapy nthe therapeutic use of aromatic plant extracts and essential oils in baths or massage
 aromatic aof or relating to or containing one or more benzene rings
@@ -4628,6 +4630,7 @@ asdic na measuring instrument that sends out an acoustic pulse in water and meas
 asdics =asdic
 asepsis nthe state of being free of pathogenic organisms
 aseptic afree of or using methods to keep free of pathological microorganisms
+asexual xFeeling little or no attraction of that kind to anyone
 asexually rin an asexual manner
 ash nthe residue that remains when something is burned
 ashamed afeeling shame or guilt or embarrassment or remorse
@@ -8111,7 +8114,10 @@ bisection ndividing into two equal parts
 bisections =bisection
 bisects =bisect
 biserrate ahaving saw-like notches with the notches themselves similarly notched
+bisexual xDrawn to people of more than one gender
 bisexuality nshowing characteristics of both sexes
+bisexually =bisexual
+bisexuals =bisexual
 bishop na senior member of the Christian clergy having spiritual and administrative authority
 bishopric nthe territorial jurisdiction of a bishop
 bishoprics =bishopric
@@ -14321,6 +14327,7 @@ cisalpine aon the Italian or Roman side of the Alps
 cisco ncold-water fish caught in Lake Superior and northward
 ciscoes =cisco
 ciscos =cisco
+cisgender xHaving the gender that was given at birth
 cislunar asituated between the earth and the moon
 cismontane aon this side of the mountains
 cistern na sac or cavity containing fluid especially lymph or cerebrospinal fluid
@@ -33114,7 +33121,7 @@ gawp vlook with amazement
 gawped =gawp
 gawping =gawp
 gawps =gawp
-gay abright and pleasant
+gay xDrawn to people of the same gender. An older meaning is cheerful and bright
 gayer =gay
 gayest =gay
 gayness =gay
@@ -37648,6 +37655,9 @@ homophonic ahaving the same sound
 homophonies =homophony
 homophonous acharacteristic of the phenomenon of words of different origins that are pronounced the same way
 homophony nthe same pronunciation for words of different origins
+homosexual xDrawn to people of the same gender
+homosexually =homosexual
+homosexuals =homosexual
 homosporous acharacterized by homospory
 homozygote nan organism having two identical alleles of a particular gene and so breeding true for the…
 homozygous ahaving identical alleles at corresponding chromosomal loci
@@ -41392,6 +41402,7 @@ intersecting acrossed or intersected in the form of an X
 intersection na point where lines intersect
 intersections =intersection
 intersects =intersect
+intersex xBorn with a body that isn’t simply male or female
 intersexual aexisting or occurring between the sexes
 intersperse vplace at intervals in or among
 interspersed =intersperse
@@ -44590,6 +44601,8 @@ lepton n100 lepta equal 1 drachma in Greece
 leptons =lepton
 leptorrhine ahaving a long narrow nose
 leptospirosis nan infectious disease cause by leptospira and transmitted to humans from domestic animals
+lesbian xA woman who loves women
+lesbians =lesbian
 lesion nany localized abnormal structural change in a bodily part
 lesions =lesion
 less =little
@@ -51703,6 +51716,7 @@ nonassertive anot aggressively self-assured, though not necessarily lacking in c
 nonattendance nthe failure to attend
 nonbeliever nsomeone who refuses to believe
 nonbelievers =nonbeliever
+nonbinary xHaving a gender that isn’t only man or only woman
 noncaloric aof food have no calories
 noncandidate nsomeone who has announced they are not a candidate
 noncandidates =noncandidate
@@ -54580,6 +54594,7 @@ pad na number of sheets of paper fastened together along one edge
 padauk ntree native to southeastern Asia having reddish wood with a mottled or striped black grain
 padauks =padauk
 padded asoftened by the addition of cushions or padding
+paddies =paddy
 padding nartifact consisting of soft or resilient material used to fill or give shape or protect or…
 paddle vpropel with a paddle
 paddled =paddle
@@ -54592,6 +54607,7 @@ paddock npen where racehorses are saddled and paraded before a race
 paddocked =paddock
 paddocking =paddock
 paddocks =paddock
+paddy xA wet field where rice is grown
 pademelon nsmall reddish-brown wallabies of scrubby areas of Australia and New Guinea
 pademelons =pademelon
 padlock na detachable lock
@@ -54920,6 +54936,10 @@ panoramic aas from an altitude or distance
 panpipe na primitive wind instrument consisting of several parallel pipes bound together
 panpipes =panpipe
 pans =pan
+pansexual xDrawn to people of any gender
+pansexuals =pansexual
+pansies =pansy
+pansy xA garden flower with large, soft petals
 pant vbreathe noisily, as when one is exhausted
 pantaloon ntrousers worn in former times
 pantaloons =pantaloon
@@ -58450,6 +58470,8 @@ poltroons =poltroon
 poly =po
 polyamide na polymer containing repeated amide groups
 polyamides =polyamide
+polyamories =polyamory
+polyamory xLoving more than one person, with everyone’s agreement
 polyandrist na woman with two or more husbands
 polyandrists =polyandrist
 polyandrous ahaving more than one husband at a time
@@ -61701,8 +61723,14 @@ queenlike ahaving the rank of or resembling or befitting a queen
 queenliness =queenly
 queenly ahaving the rank of or resembling or befitting a queen
 queens =queen
+queer xNot straight or not cisgender. An older meaning is strange or unusual
+queered =queer
+queerer =queer
+queerest =queer
+queering =queer
 queerly rin a strange manner
 queerness na strange attitude or habit
+queers =queer
 quell vsuppress or crush completely
 quelled asubdued or overcome
 queller =quell
@@ -67092,6 +67120,8 @@ sapotas =sapota
 sapped =sap
 sapper na military engineer who does sapping
 sappers =sapper
+sapphic xAbout women who love women
+sapphics =sapphic
 sapphire aof something having the color of a blue sapphire
 sapphires =sapphire
 sapphirine na rare light blue or green mineral
@@ -79756,6 +79786,7 @@ tranquilizers =tranquilizer
 tranquilizes =tranquilize
 tranquilizing atending to soothe or tranquilize
 tranquilly rwithout emotional agitation
+trans xHaving a gender that is different from the one given at birth
 transact vconduct business
 transacted =transact
 transacting =transact
@@ -79828,7 +79859,7 @@ transfuses =transfuse
 transfusing =transfuse
 transfusion nthe introduction of blood or blood plasma into a vein or artery
 transfusions =transfusion
-transgender ainvolving a partial or full reversal of gender
+transgender xHaving a gender that is different from the one given at birth
 transgenders =transgender
 transgress vact in disregard of laws, rules, contracts, or promises
 transgressed =transgress

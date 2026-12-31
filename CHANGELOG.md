@@ -5,6 +5,25 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.2.0] - 2026-12-31
+
+### Added
+- `endgame` in the menu, `current` on the first screen, and the room code in the header.
+- Tiles can be laid during the other player's turn in a room. They stay on this phone, and are never sent or saved.
+- 11 words, with meanings. Clearer meanings for words such as gay and lesbian.
+
+### Changed
+- The name is Eight Tile. `id`, the storage names, the repository and the address are the same.
+- New games use bag 2, with 37 vowels instead of 33. `Engine.BAGS` keeps bag 1 for games already started. Room script version 2 deals bag 2, and also works with version 1.1.0 of the app.
+- A room that the other player ended is cleared from both phones when it's closed.
+- Shared kit 2.2.3 and template 1.3.3.
+
+### Fixed
+- Everyday words that the filter for slurs had taken out, such as pansy and paddy.
+
+### Saved data
+- Shape 3 adds `tiles` to each game, the number of its bag. Games from shape 2 get `tiles: 1`. A copy of the original is kept. An earlier version can't open shape 3, and leaves it alone.
+
 ## [1.1.0] - 2026-12-31
 
 ### Added

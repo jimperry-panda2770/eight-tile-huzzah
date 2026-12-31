@@ -41,7 +41,7 @@ test('an app with several screens goes back one at a time, and a game can pause'
 });
 
 test('during a game, Back goes to the first screen and the game is kept', async ({ page, site }) => {
-  await site.open(page, { [site.key]: samples[2] }); await playing(page); await menu(page, 'Settings'); await press(page); await expect(page.locator('#ksheet')).toBeHidden(); await expect(page.locator('.board')).toBeVisible();
+  await site.open(page, { [site.key]: samples[3] }); await playing(page); await menu(page, 'Settings'); await press(page); await expect(page.locator('#ksheet')).toBeHidden(); await expect(page.locator('.board')).toBeVisible();
   await press(page); await expect(page.locator('.home')).toBeVisible(); expect(here(page, site)).toBe(true); await playing(page); await press(page); await press(page); await expect(page.locator('#backnote')).toHaveText(NOTE); await press(page); await expect.poll(() => page.url()).toContain('icon-192.png');
 });
 

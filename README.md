@@ -1,4 +1,6 @@
-# Eight Tile Huzzah
+# Eight Tile
+
+It was called Eight Tile Huzzah until 1.2.0. The repository, web address and `id` keep that name, so nobody loses a game.
 
 A word game for phones and computers. Make crossing words with eight tiles, on a different board every time, and score more than the computer. Made for families, and works without a signal.
 

@@ -6,8 +6,8 @@ const { Engine } = load('boards.js', 'engine.js');
 
 // A game partway through: the player and the computer have each had two turns, and it is the player's turn.
 function game(racks = ['HOUSEPL?', 'EEAITNRS'], more = {}) {
-  const fresh = plain(Engine.newGame({ layout: 'starburst', first: 0 }, () => 0.5)); delete fresh.first;
-  const pool = Object.entries(plain(Engine.TILES)).flatMap(([l, [, many]]) => Array(many).fill(l)); const take = letters => { for (const l of letters) { const at = pool.indexOf(l); if (at < 0) throw new Error(`No ${l} left`); pool.splice(at, 1); } };
+  const fresh = plain(Engine.newGame({ layout: 'starburst', first: 0 }, () => 0.5)); delete fresh.first; delete fresh.tiles; // shapes 1 and 2 had only the first bag, and didn't name it
+  const pool = Object.entries(plain(Engine.BAGS[1])).flatMap(([l, many]) => Array(many).fill(l)); const take = letters => { for (const l of letters) { const at = pool.indexOf(l); if (at < 0) throw new Error(`No ${l} left`); pool.splice(at, 1); } };
   take('CARD'); take('OZY'); racks.forEach(take);
   const board = Engine.put(fresh.board, [[82, 'C'], [83, 'A'], [84, 'R'], [85, 'D'], [70, 'O'], [96, 'Z'], [109, 'Y']].slice(0, 4));
   pool.push('O', 'Z', 'Y');
@@ -22,4 +22,10 @@ const make = (racks, more, how = {}) => JSON.stringify({ schema: 1, game: game(r
 const room = () => { const g = game(); return { code: 'PANDA42', round: 1, rev: 5, joined: true, name: 'Ann', other: 'Bo', gone: false, counted: false, at: 1798700000000, game: { ...g, level: 'easy', bag: '?'.repeat(g.bag.length), racks: [g.racks[0], '????????'] } }; };
 const two = JSON.stringify({ ...JSON.parse(make()), schema: 2, stats: { ...stats, people: [2, 1] }, name: 'Ann', player: '0f8fad5b-d9cb-469f-a165-70867728950e', rooms: [room()] });
 
-module.exports = { make, settings, stats, 1: make(), 2: two };
+// Shape 3, from 1.2.0: each game says which bag of tiles it has. The game with the computer was started before, and the room after.
+const three = (() => {
+  const old = JSON.parse(two), r = old.rooms[0], left = { ...plain(Engine.BAGS[2]) }; for (const l of 'CARDHOUSEPL?') left[l]--; if (Object.values(left).some(n => n < 0)) throw new Error('Too many of a letter');
+  return JSON.stringify({ ...old, schema: 3, game: { ...old.game, tiles: 1 }, rooms: [{ ...r, game: { ...r.game, tiles: 2 } }] });
+})();
+
+module.exports = { make, settings, stats, 1: make(), 2: two, 3: three };

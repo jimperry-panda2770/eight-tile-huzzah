@@ -2682,6 +2682,7 @@ ally1
 allying2
 allyl3
 allyls3
+allyship3
 almanac2
 almanacs2
 almandine3
@@ -5188,6 +5189,7 @@ arnicas3
 aroid3
 aroids3
 aroma2
+aromantic3
 aromas2
 aromatherapy3
 aromatic2
@@ -16934,6 +16936,7 @@ cisalpine3
 cisco3
 ciscoes3
 ciscos3
+cisgender3
 cislunar3
 cismontane3
 cispadane3
@@ -62182,6 +62185,7 @@ nonautomotive3
 nonbasic3
 nonbeliever3
 nonbelievers3
+nonbinary3
 nonbinding3
 nonbook3
 nonbreakable3
@@ -65983,6 +65987,7 @@ paddock2
 paddocked2
 paddocking2
 paddocks2
+paddy2
 pademelon3
 pademelons3
 padlock2
@@ -66386,7 +66391,11 @@ panpipe3
 panpipes3
 panpsychist3
 pans2
+pansexual3
+pansexuals3
+pansies2
 pansophy3
+pansy2
 pant1
 pantalets3
 pantaloon3
@@ -74716,12 +74725,14 @@ queenliness3
 queenly2
 queens1
 queenship3
+queer2
 queered2
 queerer2
 queerest2
 queering2
 queerly3
 queerness3
+queers2
 quell2
 quelled2
 queller3
@@ -81582,8 +81593,8 @@ sappanwood3
 sapped2
 sapper3
 sappers3
-sapphicg
-sapphicsg
+sapphic3
+sapphics3
 sapphire2
 sapphires2
 sapphirine3
@@ -96668,6 +96679,7 @@ tranquilizers2
 tranquilizes2
 tranquilizing2
 tranquilly3
+trans3
 transact2
 transacted2
 transacting2

@@ -1,6 +1,6 @@
 'use strict';
 /* The small list app from PWA-Template, kept only for testing data.js. It has three saved shapes, so the tests can prove that
-   upgrades, failures and backups never lose anything. Eight Tile Huzzah has one shape so far. Its own model is in model.js. */
+   upgrades, failures and backups never lose anything. Its own model is in model.js. */
 self.Model = (() => {
   const SCHEMA = 3, MOST = 2000, LONGEST = 200;
   const isObject = x => !!x && typeof x === 'object' && !Array.isArray(x);

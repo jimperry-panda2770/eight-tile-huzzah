@@ -2,7 +2,7 @@
 // What a person does in the game, from the first screen to the end. Dragging and the arrow are in drag.spec.js.
 const { test, expect, saved, menu, playing, spell, score } = require('./site.js'), samples = require('../unit/samples.js');
 const status = page => page.locator('.status'), tool = (page, name) => page.locator('.tools').getByRole('button', { name }), game = async (page, site) => (await saved(page, site.key)).game;
-const open = async (page, site, state = samples[2]) => { await site.open(page, { [site.key]: state }); await playing(page); };
+const open = async (page, site, state = samples[3]) => { await site.open(page, { [site.key]: state }); await playing(page); };
 
 test('choose a computer player and a board, and start', async ({ page, site }) => {
   await site.open(page); await page.getByRole('radio', { name: 'Hard' }).check(); await page.getByRole('radio', { name: 'Quick, to 250' }).check(); await page.locator('.boardrow').click();
@@ -45,7 +45,7 @@ test('swap and pass each use a turn', async ({ page, site }) => {
 });
 
 test('a hint marks the tiles, then places them, and hints run out', async ({ page, site }) => {
-  await open(page, site, samples.make(undefined, { hints: 5 })); await expect(tool(page, 'Hint 1')).toBeVisible(); await tool(page, 'Hint 1').click(); expect(await page.locator('.cell.tip').count()).toBeGreaterThan(0); expect(await page.locator('.rack .tip').count()).toBe(await page.locator('.cell.tip').count()); await tool(page, 'Hint 0').click(); await expect(status(page)).toContainText('scores'); await tool(page, 'Undo').click(); while (await page.locator('.tile.fresh').count()) await tool(page, 'Undo').click(); await tool(page, 'Hint 0').click(); await expect(page.locator('#ktoast')).toContainText('used all your hints');
+  await open(page, site, samples.make(undefined, { hints: 5 })); await expect(tool(page, 'Hint 1')).toBeVisible(); await tool(page, 'Hint 1').click(); expect(await page.locator('.cell.tip').count()).toBeGreaterThan(0); expect(await page.locator('.rack .tip').count()).toBe(await page.locator('.cell.tip').count()); await tool(page, 'Hint 0').click(); await expect(status(page)).toContainText('scores'); await tool(page, 'Undo').click(); while (await page.locator('.tile.fresh').count()) await tool(page, 'Undo').click(); await tool(page, 'Hint 0').click(); await expect(page.locator('#ksheet')).toContainText('You’ve used all 6 hints'); await page.getByRole('button', { name: 'No limit' }).click(); expect((await saved(page, site.key)).settings.hints).toBe(99); await expect(tool(page, 'Hint')).toBeVisible(); expect(await page.locator('.cell.tip').count()).toBeGreaterThan(0);
 });
 
 test('tap a word to see what it means, and look one up', async ({ page, site }) => {
@@ -59,13 +59,13 @@ test('the timer passes the turn, and waits while something is open', async ({ pa
 });
 
 test('a finished game is counted once, and can be played again on the same board', async ({ page, site }) => {
-  const state = JSON.parse(samples[2]), all = [...state.game.bag]; state.game.quiet = 3; state.game.scores = [300, 12]; expect(all.length).toBeGreaterThan(0); await open(page, site, JSON.stringify(state)); await tool(page, 'Swap').click(); await page.getByRole('button', { name: 'Pass without swapping' }).click();
+  const state = JSON.parse(samples[3]), all = [...state.game.bag]; state.game.quiet = 3; state.game.scores = [300, 12]; expect(all.length).toBeGreaterThan(0); await open(page, site, JSON.stringify(state)); await tool(page, 'Swap').click(); await page.getByRole('button', { name: 'Pass without swapping' }).click();
   await expect(page.locator('#sheet-title')).toHaveText('Huzzah! You won!'); expect((await saved(page, site.key)).stats).toMatchObject({ played: 7, won: 5, streak: 3 }); await page.reload(); expect((await saved(page, site.key)).stats.played).toBe(7); await expect(page.getByRole('button', { name: /Keep playing/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Your results' }).click(); await expect(page.locator('#ksheet')).toContainText('5 (71%)'); await page.locator('#ksheet .foot .btn').click(); await page.evaluate(() => Kit.ACTIONS.sameboard()); await expect(page.locator('.rack button')).toHaveCount(8); const next = await game(page, site); expect(next.bonus).toBe(state.game.bonus); expect(next.over).toBeNull();
 });
 
 test('starting over asks first when a game is going', async ({ page, site }) => {
-  await site.open(page, { [site.key]: samples[2] }); await page.getByRole('button', { name: 'New game' }).click(); await expect(page.locator('#sheet-title')).toHaveText('Start a new game?'); await page.getByRole('button', { name: 'Cancel' }).click(); expect((await game(page, site)).scores).toEqual([18, 12]);
+  await site.open(page, { [site.key]: samples[3] }); await page.getByRole('button', { name: 'New game' }).click(); await expect(page.locator('#sheet-title')).toHaveText('Start a new game?'); await page.getByRole('button', { name: 'Cancel' }).click(); expect((await game(page, site)).scores).toEqual([18, 12]);
 });
 
 test('leaving while the computer is thinking loses nothing', async ({ page, site }) => {
@@ -94,10 +94,26 @@ test('colors, light and dark, contrast and text size are remembered', async ({ p
 
 test('the board stays light in every theme, while the rest can be dark', async ({ page, site }) => {
   const bright = selector => page.locator(selector).first().evaluate(e => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = getComputedStyle(e).backgroundColor; c.fillRect(0, 0, 1, 1); return Math.min(...c.getImageData(0, 0, 1, 1).data.slice(0, 3)); });
-  await page.emulateMedia({ colorScheme: 'dark' }); await site.open(page, { [site.key]: samples[2] }); await page.locator('.boardrow').click(); expect(await bright('.looks6 .mini')).toBeGreaterThan(190); await page.getByRole('button', { name: 'Done' }).click(); await playing(page);
+  await page.emulateMedia({ colorScheme: 'dark' }); await site.open(page, { [site.key]: samples[3] }); await page.locator('.boardrow').click(); expect(await bright('.looks6 .mini')).toBeGreaterThan(190); await page.getByRole('button', { name: 'Done' }).click(); await playing(page);
   for (const look of ['harbor', 'meadow', 'sunset', 'fantastic']) for (const mode of ['auto', 'light', 'dark']) { await page.evaluate(([l, m]) => Object.assign(document.documentElement.dataset, { look: l, mode: m }), [look, mode]); expect(await bright('.cell:not(.a, .b, .c, .d, .s, .at)'), `${look}, ${mode}`).toBeGreaterThan(190); const around = await bright('.scores .bag'); if (mode === 'light') expect(around).toBeGreaterThan(200); else expect(around, `${look}, ${mode}`).toBeLessThan(80); }
 });
 
 test('Settings leads to Colors and text size', async ({ page, site }) => { await site.open(page); await page.getByRole('button', { name: 'Settings' }).click(); await page.locator('#ksheet').getByRole('button', { name: 'Colors and text size' }).click(); await expect(page.locator('#sheet-title')).toHaveText('Colors and text size'); await expect(page.getByRole('radio', { name: 'System' })).toBeChecked(); });
 
 test('About this app gives credit in the right order', async ({ page, site }) => { await site.open(page); await menu(page, 'About this app'); await expect(page.locator('#ksheet dt').first()).toHaveText('Jim Perry'); await expect(page.locator('#ksheet dt').nth(1)).toHaveText('Claude'); await expect(page.locator('#ksheet')).toContainText('SCOWL'); await expect(page.locator('#ksheet')).toContainText('WordNet'); });
+
+test('a game can be ended early. It isn’t a loss, and it isn’t kept', async ({ page, site }) => {
+  await open(page, site); await menu(page, 'End this game'); await expect(page.locator('#ksheet')).toContainText('18 to 12'); await page.getByRole('button', { name: 'Cancel' }).click(); expect((await game(page, site)).scores).toEqual([18, 12]);
+  await menu(page, 'End this game'); await page.getByRole('button', { name: 'End it' }).click(); await expect(page.locator('.home')).toBeVisible(); await expect(page.getByRole('button', { name: /Keep playing/ })).toHaveCount(0); const now = await saved(page, site.key); expect(now.game).toBeNull(); expect(now.stats).toEqual(JSON.parse(samples[3]).stats);
+  await page.getByRole('button', { name: 'Menu', exact: true }).click(); await expect(page.locator('#ksheet .menu')).not.toContainText('End this game');
+});
+
+test('the bag shows how many are left out of how many', async ({ page, site }) => {
+  await open(page, site); await page.locator('[data-do=tilesleft]').click(); const line = l => page.locator('#ksheet .left li').nth('ABCDEFGHIJKLMNOPQRSTUVWXYZ?'.indexOf(l)); await expect(line('E').locator(':scope > span:last-child')).toHaveText('E: 9 of /10'); await expect(line('?').locator(':scope > span:last-child')).toHaveText('blank: 1 of /2');
+  await page.keyboard.press('Escape'); await page.locator('[data-do=home]').click(); await page.getByRole('button', { name: 'New game' }).click(); await page.locator('#ksheet').getByRole('button', { name: 'New game' }).click(); await expect(page.locator('.rack button').first()).toBeVisible(); await page.locator('[data-do=tilesleft]').click(); await expect(line('E').locator(':scope > span:last-child')).toContainText('/11');
+});
+
+test('words people use for themselves count, and slurs don’t', async ({ page, site }) => {
+  await site.open(page); expect(await page.evaluate(async () => { const tree = Engine.readWords(await (await fetch('words.txt')).text()); return ['QUEER', 'GAY', 'LESBIAN', 'TRANS', 'NONBINARY', 'PANSY', 'PADDY', 'SAPPHIC', 'FAG'].map(w => Engine.isWord(tree, w, { family: true })); })).toEqual([true, true, true, true, true, true, true, true, false]);
+  await menu(page, 'Words and meanings'); await page.getByLabel('Look up a word').fill('pansy'); await page.getByRole('button', { name: 'Look up' }).click(); await expect(page.locator('#found')).toContainText('garden flower');
+});

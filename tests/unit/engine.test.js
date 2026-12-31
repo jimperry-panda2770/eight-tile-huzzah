@@ -103,3 +103,9 @@ test('the meanings are in order, belong to words in the list, and never point no
   const known = new Set(lines.map(l => l.slice(0, -1))), all = fs.readFileSync(path.join(ROOT, 'meanings.txt'), 'utf8').trim().split('\n'), names = new Map(all.map(l => [l.slice(0, l.indexOf(' ')), l.slice(l.indexOf(' ') + 1)]));
   assert.equal(names.size, all.length); for (const [word, says] of names) { assert.ok(known.has(word), word); if (says[0] === '=') assert.ok(names.has(says.slice(1)), `${word} points to ${says}`); else assert.match(says, /^[nvarx]\S/, word); }
 });
+
+test('new games have 37 vowels, and older games keep the 33 they started with', () => {
+  const vowels = bag => [...'AEIOU'].reduce((sum, l) => sum + bag[l], 0), all = bag => Object.values(bag).reduce((a, b) => a + b, 0); assert.deepEqual([1, 2].map(n => [vowels(E.BAGS[n]), all(E.BAGS[n])]), [[33, 88], [37, 88]]); assert.equal(E.BAG, 2);
+  const game = E.newGame({}); assert.equal(game.tiles, 2); const many = {}; for (const l of game.bag + game.racks.join('')) many[l] = (many[l] || 0) + 1; assert.deepEqual(many, { ...E.BAGS[2] });
+  const seen = E.unseen({ ...game, tiles: 1, board: E.EMPTY, racks: ['ACE', ''] }); assert.deepEqual([seen.A, seen.C, seen.E, seen.U], [6, 2, 9, 3]);
+});
