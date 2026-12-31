@@ -6,7 +6,7 @@ self.APP = {
   // Names the saved information on people's phones. Once the app is published, NEVER change it, or they lose sight of their game.
   id: 'eight-tile-huzzah',
   name: 'Eight Tile Huzzah',
-  version: '1.0.0',
+  version: '1.0.1',
   // The template version this app was last matched with. The update-from-template skill changes it.
   template: '1.3.1',
   url: 'https://jimperry-panda2770.github.io/eight-tile-huzzah/',
@@ -41,6 +41,11 @@ self.APP = {
   testing: true,
 
   notes: [
+    { version: '1.0.1', date: 'December 31, 2026', main: 'The board is now always light and easy to see.', items: [
+      'The board stays light, even when your phone is dark. System, Light and Dark still change the menus and everything else.',
+      'Settings now has a button for Colors and text size.',
+      'Help and the walkthrough explain why a tile sits just above your finger while you drag it.'
+    ] },
     { version: '1.0.0', date: 'December 31, 2026', main: 'The first version.', items: [
       'Play a word game against the computer, with eight tiles and 50 extra points for using them all.',
       'Six board layouts. Scatter is different every time.',

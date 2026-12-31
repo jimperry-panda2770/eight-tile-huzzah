@@ -193,3 +193,6 @@ header.top button { width: min(2.9rem, 13vw); height: min(2.9rem, 13vw); }
 .demo { display: grid; grid-template-columns: repeat(4, min(1.75rem, 8vw)); grid-auto-rows: min(1.75rem, 8vw); gap: 2px; padding: 2px; border-radius: 6px; background: var(--grid); font-size: min(1.15rem, 5.2vw); }
 .demo i { display: grid; place-items: center; border-radius: 3px; background: var(--cell); font-style: normal; font-weight: 800; line-height: 1; }
 .demo .on { background: var(--card); color: var(--sel); box-shadow: inset 0 0 0 2px var(--sel); }
+
+/* The board is always light, in every theme. System, Light and Dark change everything around it. */
+.board, .mini, .any, .demo { color-scheme: light; color: var(--ink); }

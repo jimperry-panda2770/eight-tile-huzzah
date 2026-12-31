@@ -1,6 +1,6 @@
 {
   "name": "eight-tile-huzzah",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Testing tools for this app. Nothing in here is downloaded by people who use the app.",
   "engines": {

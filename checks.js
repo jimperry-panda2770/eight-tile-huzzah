@@ -3,6 +3,11 @@
 // Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
+  '1.0.1': [
+    ['light-board', 'Open a game with your phone in dark mode. Or choose <b>Dark</b> in <b>Colors and text size</b>.', 'The board is light. The menus and the space around it are dark.'],
+    ['settings-look', 'On the first screen, tap <b>Settings</b>, then <b>Colors and text size</b>.', 'The themes, light and dark, and text sizes open.'],
+    ['finger', 'Drag a tile with your finger.', 'The tile sits just above your finger, and lands on the outlined square. <b>Help</b> explains it.']
+  ],
   '1.0.0': [
     ['start', 'Choose <b>Easy</b> and tap <b>New game</b>.', 'A board opens with eight tiles under it. It says whose turn it is.'],
     ['tap', 'Tap a tile, then tap a square. Do it again to make a word through the star.', 'Each tile goes where you tapped. The word and its points show above your tiles.'],
