@@ -34,6 +34,7 @@ module.exports = [
   { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js', 'tests/**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'commonjs', globals: node }, rules },
   { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js'], rules: { 'no-console': 'off' } },
   { files: ['tests/unit/list-model.js'], languageOptions: { globals: names('self crypto APP') } }, // read as page code by the tests
+  { files: ['server/rooms.js'], languageOptions: { sourceType: 'script' }, rules: { 'no-unused-vars': 'off', 'no-redeclare': 'off', 'no-var': 'off', 'prefer-const': 'off' } }, // Google Apps Script
   // Browser tests hand some code to the page, so they use page names too.
   { files: ['tests/browser/**/*.js'], languageOptions: { globals: { ...browser, ...names('APP Data Engine Model Kit Beta IdbStore Working Saves Back Vote Snapshot') } } }
 ];
