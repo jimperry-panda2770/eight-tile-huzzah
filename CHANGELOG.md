@@ -5,6 +5,13 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.0.1] - 2026-12-31
+
+### Changed
+- The board, its small pictures and the arrow pictures always use the light colors, with `color-scheme: light`. System, Light and Dark change everything around them.
+- Settings links to Colors and text size.
+- Help and the walkthrough explain why a dragged tile sits above the finger.
+
 ## [1.0.0] - 2026-12-31
 
 ### Added

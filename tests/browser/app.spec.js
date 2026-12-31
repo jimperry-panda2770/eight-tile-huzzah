@@ -92,4 +92,12 @@ test('colors, light and dark, contrast and text size are remembered', async ({ p
   for (const [name, value] of Object.entries({ look: 'fantastic', mode: 'dark', text: 'xxl', contrast: 'high' })) await expect(page.locator('html')).toHaveAttribute(`data-${name}`, value);
 });
 
+test('the board stays light in every theme, while the rest can be dark', async ({ page, site }) => {
+  const bright = selector => page.locator(selector).first().evaluate(e => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = getComputedStyle(e).backgroundColor; c.fillRect(0, 0, 1, 1); return Math.min(...c.getImageData(0, 0, 1, 1).data.slice(0, 3)); });
+  await page.emulateMedia({ colorScheme: 'dark' }); await site.open(page, { [site.key]: samples[1] }); await page.locator('.boardrow').click(); expect(await bright('.looks6 .mini')).toBeGreaterThan(190); await page.getByRole('button', { name: 'Done' }).click(); await playing(page);
+  for (const look of ['harbor', 'meadow', 'sunset', 'fantastic']) for (const mode of ['auto', 'light', 'dark']) { await page.evaluate(([l, m]) => Object.assign(document.documentElement.dataset, { look: l, mode: m }), [look, mode]); expect(await bright('.cell:not(.a, .b, .c, .d, .s, .at)'), `${look}, ${mode}`).toBeGreaterThan(190); const around = await bright('.scores .bag'); if (mode === 'light') expect(around).toBeGreaterThan(200); else expect(around, `${look}, ${mode}`).toBeLessThan(80); }
+});
+
+test('Settings leads to Colors and text size', async ({ page, site }) => { await site.open(page); await page.getByRole('button', { name: 'Settings' }).click(); await page.locator('#ksheet').getByRole('button', { name: 'Colors and text size' }).click(); await expect(page.locator('#sheet-title')).toHaveText('Colors and text size'); await expect(page.getByRole('radio', { name: 'System' })).toBeChecked(); });
+
 test('About this app gives credit in the right order', async ({ page, site }) => { await site.open(page); await menu(page, 'About this app'); await expect(page.locator('#ksheet dt').first()).toHaveText('Jim Perry'); await expect(page.locator('#ksheet dt').nth(1)).toHaveText('Claude'); await expect(page.locator('#ksheet')).toContainText('SCOWL'); await expect(page.locator('#ksheet')).toContainText('WordNet'); });

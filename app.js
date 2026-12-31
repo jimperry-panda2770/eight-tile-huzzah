@@ -103,7 +103,7 @@
   };
   ACTIONS.settings = () => {
     const s = state.settings;
-    open('Settings', `${seg('hints', HINTS, String(s.hints), 'Hints in each game')}${segs('timer', 'Time for each turn', TIMER, String(s.timer))}${tick('family', s.family, 'Family-friendly words only')}<p class="soft small">This starts with your next game.</p>${tick('sound', s.sound, 'Sounds')}`, 'Done'); allSafe();
+    open('Settings', `${seg('hints', HINTS, String(s.hints), 'Hints in each game')}${segs('timer', 'Time for each turn', TIMER, String(s.timer))}${tick('family', s.family, 'Family-friendly words only')}<p class="soft small">This starts with your next game.</p>${tick('sound', s.sound, 'Sounds')}${row('look', 'Colors and text size', 'look')}`, 'Done'); allSafe();
     $('.body', Kit.sheet).addEventListener('change', event => {
       const { name, value, checked, type } = event.target; if (!(name in s)) return; s[name] = type === 'checkbox' ? checked : Number(value); save();
       if (name === 'timer' && page === 'game') { stopClock(); drawGame(); startClock(); } else if (page === 'game') drawTools(); if (name === 'sound') tone(CLICK);
@@ -452,7 +452,7 @@
   const ARROW = `<span class="how">${demo('→   ')}<span>Tap the square where your word starts. The arrow points across.</span></span><span class="how">${demo('↓   ')}<span>To spell down instead, tap the arrow.</span></span><span class="how">${demo('CAT→')}<span>Tap your tiles in order. Each one drops in, and the arrow moves along.</span></span>`;
   const HELP = [
     ['How to play', ['Take turns making words with the computer. The first word goes through the star. After that, each word has to touch one that’s already there.', 'Put your tiles in one line, across or down. Every new word they make has to be in the word list. You get new tiles after each turn, so you have eight until the bag is empty.']],
-    ['Put tiles on the board', ['Drag a tile to a square. Or tap a tile, then tap a square.', 'Tap a tile you just put down to take it back. <b>Undo</b> takes back the last one.']],
+    ['Put tiles on the board', ['Drag a tile to a square. Or tap a tile, then tap a square.', 'With a finger, the tile you’re dragging sits a little above it on purpose, so you can see the letter. It lands on the square with the outline.', 'Tap a tile you just put down to take it back. <b>Undo</b> takes back the last one.']],
     ['Spell a whole word with the arrow', [ARROW, 'The arrow skips over tiles that are already on the board. To put it away, tap it again.']],
     ['Scoring', ['Add up the numbers on the tiles. Your score shows before you play.', '<b>2L</b> and <b>3L</b> count one letter two or three times. <b>2W</b> and <b>3W</b> do the same for the whole word. Each works once, for the first word that covers it.', 'Use all eight tiles in one turn for 50 extra points.']],
     ['Blank tiles', ['There are two. A blank can be any letter, and scores 0. The app asks which letter when you put it down.']],
@@ -471,13 +471,13 @@
     ['The Back button', ['Your phone’s Back button closes what’s open, then goes to the first screen. From there, press it twice to leave.']],
     ...(APP.inbox ? [['Feedback', ['Tap the speech bubble on any screen. It opens on top, so you don’t lose your place.']]] : []),
     ...(voting ? [Vote.topic('Open <b>Menu</b>, then <b>Vote on ideas</b>.')] : []),
-    ['Colors, text size and read aloud', ['Tap <b>Menu</b>, then <b>Colors and text size</b>. For light and dark, <b>System</b> follows your phone.', 'The letter A with sound waves reads to you. It only shows if your device has its own voice.']],
+    ['Colors, text size and read aloud', ['Tap <b>Settings</b> or <b>Menu</b>, then <b>Colors and text size</b>. For light and dark, <b>System</b> follows your phone. The board itself always stays light.', 'The letter A with sound waves reads to you. It only shows if your device has its own voice.']],
     ...(self.Beta?.on() ? [['Testing', ['This app is still being tested. Tap <b>Menu</b>, then <b>Tester checklist</b>, to see what to try.']]] : [])
   ];
   ACTIONS.help = () => { Kit.help(HELP, row('walk', 'Show me around', 'walk')); allSafe(); };
   const STEPS = [
     ['Welcome', 'Make words with eight tiles, and score more than the computer. The board is different every time.'],
-    ['Put down a word', 'Drag tiles onto the board, or tap a tile and then a square. The first word goes through the star.'],
+    ['Put down a word', 'Drag tiles onto the board, or tap a tile and then a square. A dragged tile sits just above your finger, so you can see it. The first word goes through the star.'],
     ['Spell a whole word', `The quickest way is to use the arrow.</p><p>${ARROW}`],
     ['Use the bonus squares', 'Green squares multiply a letter, and purple squares multiply the whole word. Your score shows before you play.'],
     ['All eight', 'Use all eight tiles in one turn for 50 extra points. Huzzah!'],
