@@ -28,4 +28,11 @@ const three = (() => {
   return JSON.stringify({ ...old, schema: 3, game: { ...old.game, tiles: 1 }, rooms: [{ ...r, game: { ...r.game, tiles: 2 } }] });
 })();
 
-module.exports = { make, settings, stats, 1: make(), 2: two, 3: three };
+// Shape 4, from 1.3.0: finished games for a few days, and favorites for longer. One favorite with a person, then one with the computer. "at" is when each ended.
+const four = at => {
+  const old = JSON.parse(three), over = { why: 'quiet', winner: 0, out: null, left: [9, 8] }, end = game => ({ ...game, quiet: 4, over });
+  return JSON.stringify({ ...old, schema: 4, past: [{ at, person: true, other: 'Bo', fav: true, game: end(old.rooms[0].game) }, { at: at - 3600000, person: false, other: '', fav: false, game: { ...end(old.game), over: { ...over, winner: 1 }, scores: [90, 104] } }] });
+};
+
+// "now" is the newest shape with games that ended just now, for tests that open the real app.
+module.exports = { make, settings, stats, 1: make(), 2: two, 3: three, 4: four(1798740000000), now: four(Date.now() - 60000) };

@@ -172,7 +172,7 @@ body.playing { overflow-x: hidden; }
 #ksheet .nums { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 #ksheet .nums div { padding: .5rem .7rem; border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; }
 #ksheet .nums dt { font-size: .95rem; color: var(--dim); } #ksheet .nums dd { font-size: 1.35rem; font-weight: 800; }
-#ksheet .final { display: flex; justify-content: space-around; text-align: center; font-size: 1.05rem; } #ksheet .final b { display: block; font-size: 2.4rem; line-height: 1.1; }
+#ksheet .final { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; text-align: center; font-size: 1.05rem; } #ksheet .final b { display: block; font-size: min(2.4rem, 13vw); line-height: 1.1; white-space: nowrap; overflow-wrap: normal; }
 #ksheet #lookup { display: flex; gap: .5rem; } #ksheet #lookup input { flex: 1; min-height: 3rem; padding: .4rem .8rem; border: 2px solid var(--edge); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: max(1em, 16px); } #ksheet #lookup .btn { width: auto; }
 
 /* Going back to a game, and the room code at the top */
@@ -184,11 +184,25 @@ header.top .code.code { display: block; width: auto; min-width: 0; max-width: 10
 /* On a phone, a short message shows over the scores, so it never covers the tiles or the buttons. */
 @media not all and (min-aspect-ratio: 1/1) { body.playing #ktoast { top: calc(var(--top, 4.2rem) + .2rem); bottom: auto; } }
 
+#ksheet .people .btn.line { border: 2px solid var(--edge); border-radius: 12px; }
+
+/* The finished board of a past game */
+#ksheet .oldboard { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 1px; width: min(100%, 24rem); margin: 0 auto; padding: 2px; border-radius: 8px; background: var(--grid); color-scheme: light; font-size: min(3.6vw, 1rem); }
+#ksheet .oldboard > * { aspect-ratio: 1; display: grid; place-items: center; border-radius: 2px; background: var(--cell); }
+#ksheet .oldboard > .a { background: #5dcaa5; } #ksheet .oldboard > .b { background: #0f6e56; } #ksheet .oldboard > .c { background: #afa9ec; } #ksheet .oldboard > .d { background: #534ab7; } #ksheet .oldboard > .s { background: #ffd166; }
+#ksheet .oldboard > b { background: var(--tile); color: var(--tileI); font-weight: 800; } #ksheet .oldboard > b.blank { background: #fff3d1; font-style: italic; }
+#ksheet .oldboard b { cursor: pointer; line-height: 1; }
+#ksheet .when { text-align: center; } #ksheet .favnote:empty { display: none; }
+#ksheet .fav[aria-pressed=true] .ico { fill: #f0b429; }
+#ksheet .bar:has(.fav) { gap: .2rem; } #ksheet .bar:has(.fav) h2 { min-width: 0; font-size: min(1.4rem, 5.6vw); line-height: 1.15; overflow-wrap: normal; } #ksheet .bar:has(.fav) .round { width: 44px; height: 44px; margin: 0; }
+#ksheet .people b span { display: inline; }
+#ksheet .people b .ico { width: 1.1em; height: 1.1em; margin-right: .25em; vertical-align: -.15em; fill: #f0b429; }
+
 /* Playing a person */
 .home .duo .btn { padding-inline: .4rem; font-size: min(1.0625rem, 4.4vw); gap: min(.5rem, 1.6vw); } .home .duo .ico { width: min(1.6rem, 6vw); height: min(1.6rem, 6vw); }
 #ksheet .people { display: grid; gap: .4rem; }
 #ksheet .people .btn { display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100%; padding: .5rem .8rem; line-height: 1.25; text-align: left; } #ksheet .people .btn.line small { color: inherit; }
-#ksheet .people span { display: grid; } #ksheet .people small { font-weight: 400; } #ksheet .people em { flex: none; display: grid; text-align: right; font-style: normal; } #ksheet .people .go { border-width: 3px; border-color: var(--go); background: var(--go); color: var(--on); }
+#ksheet .people span { display: grid; } #ksheet .people small { font-weight: 400; } #ksheet .people em { flex: none; display: grid; text-align: right; font-style: normal; } #ksheet .people .btn.line.go { border-width: 3px; border-color: var(--go); background: var(--go); color: var(--on); }
 #ksheet .roomqr { display: block; width: min(100%, 14rem); margin: 0 auto; border-radius: 10px; }
 
 /* Large text on a small phone: the words around the board stop growing where they would push it off the screen */

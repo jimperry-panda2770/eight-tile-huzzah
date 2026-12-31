@@ -3,6 +3,16 @@
 // Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
+  '1.3.0': [
+    ['past-computer', 'Finish a <b>Quick</b> game against the computer. Tap the house, then <b>Your results</b>, then <b>Past games</b>.', 'The game is at the top, with the computer’s level, the day and time, both scores and who won.'],
+    ['past-person', 'Finish a <b>Quick</b> game in a room. Look at <b>Past games</b> on both phones.', 'Each phone shows the other player’s name. The scores match, and it’s listed once.'],
+    ['past-board', 'Tap a past game. Then tap a word on the board, and tap <b>Back to the game</b>.', 'The board is just as it ended. The meaning shows, and you come back to the same game.'],
+    ['past-favorite', 'Tap a past game, then the star at the top. Go back to the list, and tap <b>Delete all but favorites</b>, then <b>Delete all</b>.', 'The star fills in, and shows in the list. Your favorite stays, and the other games go.'],
+    ['past-delete', 'Tap a past game, then the trash can at the top, then <b>Delete</b>.', 'Only that game goes. The numbers in <b>Your results</b> stay the same.'],
+    ['past-ended', 'Start a game, take a turn, then end it with <b>Menu</b>, <b>End this game</b>. Look at <b>Past games</b>.', 'The game you ended isn’t there.'],
+    ['past-days', 'Look at <b>Past games</b> again after 3 days.', 'Games older than 3 days are gone, except favorites. <b>Your results</b> still counts them.'],
+    ['past-kept', 'If you had a game, a room or results before this version, look for them.', 'Everything is just as you left it.']
+  ],
   '1.2.0': [
     ['name', 'Look at the first screen, and at the icon if you installed the game.', 'The big letters spell EIGHT TILE. The icon may take a day or two to say <b>Eight Tile</b>.'],
     ['kept', 'Open a game or <b>Your results</b> from before this version.', 'Everything is just as you left it.'],

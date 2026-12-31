@@ -8,7 +8,7 @@ const { Engine } = load('boards.js', 'engine.js'), tree = Engine.readWords(fs.re
 async function phone(browser, site, room, info, name, before = {}) {
   const context = await browser.newContext({ ...info.project.use, serviceWorkers: 'block' }), page = await context.newPage(); page.problems = []; page.on('pageerror', e => page.problems.push(e.message)); await watch(page);
   await context.route(url => url.origin === 'https://script.google.com', route => { if (room.off) return route.abort(); room.asked.push(route.request().postData()); return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(room.g.post(route.request().postData())) }); });
-  await site.open(page, { [site.key]: JSON.stringify({ ...JSON.parse(samples[3]), game: null, rooms: [], player: '', name, ...before }) }); return page;
+  await site.open(page, { [site.key]: JSON.stringify({ ...JSON.parse(samples.now), game: null, rooms: [], past: [], player: '', name, ...before }) }); return page;
 }
 const ready = site => { site.edit('version.js', /rooms: '[^']*'/, `rooms: '${ADDRESS}'`); return { g: google(), asked: [], off: false }; };
 const go = (page, name) => page.locator('#ksheet').getByRole('button', { name }).click();
@@ -49,6 +49,7 @@ test('a finished game counts once, and Play again starts the next on both phones
   const r = await pair(browser, site, info); for (let n = 0; n < 4; n++) { const [now, next] = await turnOf(r); await now.locator('[data-do=swap]').click(); await go(now, 'Pass without swapping'); await expect.poll(async () => (await view(next)).game.log.length, { timeout: 9000 }).toBe(n + 1); }
   await expect(r.ann.locator('#sheet-title')).toHaveText(/won|tie/, { timeout: 9000 }); for (const p of [r.ann, r.bo]) expect((await saved(p, site.key)).stats.people[0]).toBe(3);
   await expect(r.bo.locator('#sheet-title')).toHaveText(/won|tie/, { timeout: 9000 }); await go(r.ann, /Play again/); await expect.poll(async () => (await view(r.bo)).round, { timeout: 9000 }).toBe(2); await quiet(r.ann); expect((await view(r.ann)).round).toBe(2); expect((await saved(r.ann, site.key)).stats.people[0]).toBe(3);
+  for (const [p, name] of [[r.ann, 'Bo'], [r.bo, 'Ann']]) { const { past } = await saved(p, site.key); expect(past.map(x => [x.person, x.other])).toEqual([[true, name]]); }
 });
 
 test('a room is kept when the game is closed, and shows whose turn it is', async ({ browser, site }, info) => {
@@ -78,8 +79,8 @@ test('pictures for feedback and its details never hold a name or a code', async 
 });
 
 test('a game with the computer goes on beside a room', async ({ browser, site }, info) => {
-  const room = ready(site), page = await phone(browser, site, room, info, 'Ann', { game: JSON.parse(samples[3]).game }); await start(page); await page.keyboard.press('Escape'); await page.locator('[data-do=home]').click(); await page.getByRole('button', { name: /Keep playing, 18 to 12/ }).click(); await expect(page.locator('.scores')).toContainText('Computer'); await expect(page.locator('[data-cell="82"] .tile')).toBeVisible();
-  const state = await saved(page, site.key); expect(state.game).toEqual(JSON.parse(samples[3]).game); expect(state.rooms.length).toBe(1);
+  const room = ready(site), page = await phone(browser, site, room, info, 'Ann', { game: JSON.parse(samples.now).game }); await start(page); await page.keyboard.press('Escape'); await page.locator('[data-do=home]').click(); await page.getByRole('button', { name: /Keep playing, 18 to 12/ }).click(); await expect(page.locator('.scores')).toContainText('Computer'); await expect(page.locator('[data-cell="82"] .tile')).toBeVisible();
+  const state = await saved(page, site.key); expect(state.game).toEqual(JSON.parse(samples.now).game); expect(state.rooms.length).toBe(1);
 });
 
 for (const [width, height] of [[320, 568], [360, 640], [390, 780], [1280, 720]]) test(`room screens fit at ${width} by ${height}, with long names and the largest text`, async ({ browser, site }, info) => {
@@ -120,7 +121,7 @@ test('tiles go back when the other player uses the same squares', async ({ brows
 test('ending a room game tells the other player, counts for nobody, and clears both phones', async ({ browser, site }, info) => {
   const r = await pair(browser, site, info), [now, next] = await turnOf(r); await word(now); await play(now); await expect(now.locator('.status')).toContainText('Waiting for'); await menu(now, 'End this game'); await go(now, 'End it'); await expect(now.locator('.home')).toBeVisible();
   await expect.poll(async () => { await next.evaluate(() => dispatchEvent(new Event('online'))); return next.locator('.status').textContent(); }, { timeout: 20000 }).toContain('ended this game'); await next.locator('[data-do=home]').click(); await expect.poll(() => r.room.g.rows.length).toBe(1);
-  for (const p of [now, next]) { const s = await saved(p, site.key); expect(s.rooms).toEqual([]); expect(s.stats.people).toEqual([2, 1]); }
+  for (const p of [now, next]) { const s = await saved(p, site.key); expect(s.rooms).toEqual([]); expect(s.past).toEqual([]); expect(s.stats.people).toEqual([2, 1]); }
 });
 
 test('a room started before 1.2.0 keeps its tiles', async ({ browser, site }, info) => {

@@ -2,7 +2,7 @@
 /* What this app saves: the game being played, how the player likes to play, and their results.
    Raise "schema" every time the saved shape changes, and add a step to "migrations". Never edit an old step. */
 self.Model = (() => {
-  const SCHEMA = 3;
+  const SCHEMA = 4, PAST = 50, DAYS = 3;
   const isObject = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const count = x => Number.isInteger(x) && x >= 0 && x < 1e7;
   const need = (good, why) => { if (!good) throw new Error(why); };
@@ -63,23 +63,33 @@ self.Model = (() => {
     return { code: value.code, round: value.round, rev: value.rev, joined: value.joined === true, name: value.name, other: value.other, gone: value.gone === true, counted: value.counted === true, at: Number.isFinite(value.at) ? value.at : 0, game };
   }
 
+  // A finished game. "fav" is true for a favorite. "person" is true when it was played in a room, and "other" is the name they typed.
+  function tidyPast(value) {
+    need(isObject(value) && Number.isSafeInteger(value.at) && value.at >= 0 && typeof value.person === 'boolean' && value.other === Rooms.tidyName(value.other), 'A past game is unusable.');
+    const game = tidyGame(value.game, value.person); need(game?.over, 'A past game isn’t finished.'); return { at: value.at, person: value.person, other: value.other, fav: value.fav === true, game };
+  }
+
   return {
-    id: APP.id, schema: SCHEMA, CHOICES,
-    fresh: () => ({ schema: SCHEMA, game: null, settings: settings(), stats: stats(), name: '', player: '', rooms: [] }),
+    id: APP.id, schema: SCHEMA, CHOICES, PAST, DAYS,
+    fresh: () => ({ schema: SCHEMA, game: null, settings: settings(), stats: stats(), name: '', player: '', rooms: [], past: [] }),
     schemaOf: value => value?.schema,
     migrations: {
       // 1.1.0 added playing people: a name, a random number that only the rooms see, and the rooms themselves.
       2: old => ({ ...old, schema: 2, stats: { ...old.stats, people: [0, 0] }, name: '', player: '', rooms: [] }),
       // 1.2.0 has more vowels. A game that was already started keeps the tiles it has.
-      3: old => ({ ...old, schema: 3, game: old.game && { ...old.game, tiles: 1 }, rooms: old.rooms.map(r => ({ ...r, game: { ...r.game, tiles: 1 } })) })
+      3: old => ({ ...old, schema: 3, game: old.game && { ...old.game, tiles: 1 }, rooms: old.rooms.map(r => ({ ...r, game: { ...r.game, tiles: 1 } })) }),
+      // 1.3.0 keeps finished games for a few days. Room games that are finished and still in the list are the first ones.
+      4: old => ({ ...old, schema: 4, past: old.rooms.filter(r => r.game.over).map(r => ({ at: r.at, person: true, other: r.other, fav: false, game: r.game })) })
     },
     /* Checks everything, and builds a new clean object with only the parts we know. It throws when something is wrong. */
     tidy(value) {
       need(isObject(value) && value.schema === SCHEMA, 'This was not saved by this game.');
-      need(value.name === Rooms.tidyName(value.name) && typeof value.player === 'string' && /^[a-z0-9-]{0,64}$/i.test(value.player), 'The name is unusable.'); need(Array.isArray(value.rooms) && value.rooms.length <= Rooms.MOST, 'The rooms are unusable.');
-      return { schema: SCHEMA, game: tidyGame(value.game), settings: tidySettings(value.settings), stats: tidyStats(value.stats), name: value.name, player: value.player, rooms: value.rooms.map(tidyRoom) };
+      need(value.name === Rooms.tidyName(value.name) && typeof value.player === 'string' && /^[a-z0-9-]{0,64}$/i.test(value.player), 'The name is unusable.'); need(Array.isArray(value.rooms) && value.rooms.length <= Rooms.MOST, 'The rooms are unusable.'); need(Array.isArray(value.past) && value.past.length <= PAST * 2, 'The past games are unusable.');
+      return { schema: SCHEMA, game: tidyGame(value.game), settings: tidySettings(value.settings), stats: tidyStats(value.stats), name: value.name, player: value.player, rooms: value.rooms.map(tidyRoom), past: value.past.map(tidyPast) };
     },
     // Adds a finished game to the results. The player is always 0.
+    // The finished games to keep, newest first: every favorite, and up to 50 others from the last 3 days.
+    recent(past, now = Date.now()) { const all = [...past].sort((a, b) => b.at - a.at), rest = new Set(all.filter(p => !p.fav && now - p.at < DAYS * 86400000).slice(0, PAST)); return all.filter(p => p.fav || rest.has(p)); },
     record(old, game, person = false) {
       const won = game.over.winner === 0, mine = game.log.filter(e => e.who === 0 && e.type === 'play'), top = mine.flatMap(e => e.words).reduce((best, w) => (!best || w[1] > best[1] ? w : best), old.word);
       const streak = won ? old.streak + 1 : 0, levels = structuredClone(old.levels), people = [...old.people], side = person ? people : levels[game.level]; side[0]++; if (won) side[1]++;
