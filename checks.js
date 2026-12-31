@@ -1,35 +1,24 @@
 'use strict';
-// What testers should try in each version. Optional: only used while "testing" is true in version.js.
+// What testers should try in each version. Only used while "testing" is true in version.js.
 // Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
-  '1.3.1': [
-    ['picture-tap', 'Tap the speech bubble, then tap the small picture. Tap it again.', 'It’s easy to tap. It opens large, then goes small again. If the speech bubble isn’t there, feedback is off in this app.'],
-    ['help-words', 'Tap the question mark and search for “backup”.', 'Only the topics about backups are listed.']
-  ],
-  '1.3.0': [
-    ['picture', 'Add something to the list, then tap the speech bubble. Tap the small picture.', 'It shows the screen you were on. What you typed is covered by plain bars. If the speech bubble isn’t there, feedback is off in this app.'],
-    ['picture-box', 'In <b>Feedback</b>, look at the box beside <b>Add this picture of the screen</b>.', 'It isn’t ticked until you tick it.'],
-    ['picture-menu', 'Tap <b>Menu</b>, then the speech bubble at the top of it. Tap the small picture.', 'It shows the menu, with its words easy to read.']
-  ],
-  '1.2.0': [
-    ['back-close', 'Tap <b>Menu</b>, then press your phone’s Back button.', 'The menu closes, and the app stays open.'],
-    ['back-leave', 'On the main screen, press Back once and wait a few seconds. Then press Back twice.', 'The first press says to press Back again to leave. Two presses in a row leave the app.'],
-    ['system', 'Tap <b>Menu</b>, then <b>Colors and text size</b>. Look under Light or dark.', 'The choices are System, Light and Dark. System follows your phone.']
-  ],
-  '1.1.0': [
-    ['look', 'Tap <b>Menu</b>, then <b>Colors and text size</b>. Change the theme and text size, close the app and open it again.', 'Your choices are still there.'],
-    ['about', 'Tap <b>Menu</b>, then <b>About this app</b>.', 'It names Jim Perry, then Claude, with a button to our other apps.'],
-    ['read', 'If you see the letter A with sound waves, tap it, then tap it again.', 'It reads the screen, then stops. If your phone has no voice of its own, the button isn’t there.']
-  ],
   '1.0.0': [
-    ['add', 'Type something in <b>Add to the list</b> and tap <b>Add</b>.', 'It shows at the bottom of the list.'],
-    ['done', 'Tap an item to check it off. Close the app completely and open it again.', 'The item is still there, and still checked.'],
-    ['offline', 'Turn on airplane mode and open the app from its icon.', 'It opens, and your list is there.'],
-    ['backup', 'Tap <b>Menu</b>, <b>Backup</b>, then <b>Save a backup file</b>. Delete an item, then use <b>Bring back a backup file</b>.', 'The deleted item is back.'],
-    ['copy', 'In <b>Backup</b>, look for <b>Earlier copies on this device</b> and tap <b>Bring back</b>.', 'It asks first, then shows the list as it was.'],
-    ['look', 'Tap <b>Menu</b>, then <b>Colors and text size</b>. Try each theme, <b>Dark</b>, <b>High contrast</b> and <b>Largest</b>.', 'Everything is easy to read and nothing is cut off.'],
-    ['help', 'Tap the question mark and search for “backup”.', 'Only the topics about backups are listed.'],
-    ['share', 'Tap <b>Menu</b>, then <b>Share</b>. Point another phone at the code.', 'The app opens on the other phone.']
+    ['start', 'Choose <b>Easy</b> and tap <b>New game</b>.', 'A board opens with eight tiles under it. It says whose turn it is.'],
+    ['tap', 'Tap a tile, then tap a square. Do it again to make a word through the star.', 'Each tile goes where you tapped. The word and its points show above your tiles.'],
+    ['drag', 'Drag a tile from your rack to the board. Drag it to another square, then back to the rack.', 'It follows your finger, and lands where the outline shows. No tile is left floating on the screen.'],
+    ['type', 'With no tile chosen, tap an empty square. Tap the arrow to turn it. Then tap a few tiles.', 'A line under the board says what to do next, and your tiles fill in the way the arrow points.'],
+    ['wrong', 'Put down tiles that don’t make a word and tap <b>Play</b>.', 'It says the word isn’t in the list. You lose nothing.'],
+    ['play', 'Play a real word.', 'The points are added, you get new tiles, and the computer takes its turn. Its new tiles have an orange outline.'],
+    ['meaning', 'Tap a word that has been played.', 'It shows what the word means.'],
+    ['blank', 'When you get a blank tile, put it on the board.', 'It asks which letter you want. The tile is paler, and is worth 0.'],
+    ['tools', 'Try <b>Shuffle</b>, <b>Undo</b>, <b>Swap</b> and <b>Hint</b>.', 'Each does what it says. Swap uses your turn. The number on Hint goes down.'],
+    ['boards', 'On the first screen, tap the board choice and try each layout, with <b>Light</b> and <b>Loaded</b>.', 'The small pictures change, and your next game uses the one you chose.'],
+    ['quick', 'Play a <b>Quick</b> game to the end.', 'It ends when someone has 250 and you’ve both had the same number of turns.'],
+    ['keep', 'Partway through a game, close the app completely and open it again.', '<b>Keep playing</b> brings your game back just as it was.'],
+    ['results', 'Finish a game, then tap <b>Your results</b> on the first screen.', 'The game is counted.'],
+    ['back-button', 'During a game, press your phone’s Back button.', 'It goes to the first screen, and your game is kept.'],
+    ['offline', 'Turn on airplane mode and open the app from its icon.', 'It opens, and you can play.'],
+    ['look', 'Tap <b>Menu</b>, then <b>Colors and text size</b>. Try each theme, <b>Dark</b>, <b>High contrast</b> and <b>Largest</b>.', 'Everything is easy to read and nothing is cut off.']
   ]
 };

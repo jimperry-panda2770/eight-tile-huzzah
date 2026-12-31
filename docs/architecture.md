@@ -9,7 +9,7 @@ There is no framework and no build step. What is in the repository is exactly wh
 3. `app.js` draws the screen.
 4. `kit.js` starts `sw.js`, which keeps the app's files on the device and looks for updates.
 
-Scripts are plain files loaded in order. Each one makes a single shared name: `APP`, `Data`, `Model`, `Working`, `Kit`, `Back`, `Vote` and `Beta`.
+Scripts are plain files loaded in order. Each one makes a single shared name: `APP`, `Data`, `BOARDS`, `Engine`, `Model`, `Working`, `Kit`, `Back`, `Vote` and `Beta`.
 
 ## The files
 
@@ -17,6 +17,8 @@ Scripts are plain files loaded in order. Each one makes a single shared name: `A
 | --- | --- | --- |
 | `app.js`, `styles.css` | This app's screens and colors | Yes, replace them |
 | `model.js` | What this app saves, how it is checked, and how old information is upgraded | Yes, replace it |
+| `engine.js`, `boards.js` | The rules, scoring, computer player and layouts. No screens | Yes |
+| `words.txt`, `meanings.txt` | The word list and what words mean. See [words.md](words.md) | Yes, with care |
 | `version.js` | Version, name, addresses and notes. Also read by `sw.js` | Yes, the values |
 | `data.js` | Saves safely, and handles backups and earlier copies | Rarely. Every rule in it protects people |
 | `sw.js` | Offline use and updates | Only the `FILES` list |
@@ -33,7 +35,7 @@ Scripts are plain files loaded in order. Each one makes a single shared name: `A
 | Sharing | Set `share: false`. Do this for private apps |
 | More of our apps | Set `more: ''` |
 | Themes | Remove `looks` from `version.js`, and delete `theme.js` and its lines. The app then follows the phone's light or dark setting |
-| `saves.js` | The starter app doesn't load it. See "saves.js or data.js?" in [kit.md](kit.md) |
+| `saves.js` | This app doesn't load it. See "saves.js or data.js?" in [kit.md](kit.md) |
 | Voting | Delete `vote.js`, `vote.css` and their lines. It only shows while feedback has an address |
 | `snapshot.js` | The picture for feedback. See "The picture for feedback" in [kit.md](kit.md) |
 | Walkthrough | Remove `STEPS`, `walk` and the two lines that use them |

@@ -1,6 +1,6 @@
 'use strict';
 // The phone's Back button. On a phone it closes a pop-up through the browser, which tests can only copy with Escape. Everything else is a real step back.
-const { test, expect, menu } = require('./site.js');
+const { test, expect, menu, playing } = require('./site.js'), samples = require('../unit/samples.js');
 const press = page => page.evaluate(() => history.back()), here = (page, site) => page.url().startsWith(site.url);
 const NOTE = 'Press back again to leave.';
 
@@ -35,9 +35,14 @@ test('Back does nothing while the app is saving or sending', async ({ page, site
 });
 
 test('an app with several screens goes back one at a time, and a game can pause', async ({ page, site }) => {
-  site.edit('app.js', "Back.start({ back: () => false, depth: () => 1 });", "self.at = ['home']; self.goTo = s => { at.push(s); Back.need(at.length); }; Back.start({ back: () => { if (at.at(-1) === 'play') { at.pop(); at.push('paused'); return true; } if (at.length < 2) return false; at.pop(); return true; }, depth: () => at.length });"); await site.open(page); const at = () => page.evaluate(() => self.at.join());
+  site.edit('app.js', "Back.start({ back: () => { if (page !== 'game') return false; ACTIONS.home(); return true; }, depth: () => (page === 'game' ? 2 : 1) });", "self.at = ['home']; self.goTo = s => { at.push(s); Back.need(at.length); }; Back.start({ back: () => { if (at.at(-1) === 'play') { at.pop(); at.push('paused'); return true; } if (at.length < 2) return false; at.pop(); return true; }, depth: () => at.length });"); await site.open(page); const at = () => page.evaluate(() => self.at.join());
   await page.locator('h1').click(); await page.evaluate(() => { self.goTo('list'); self.goTo('item'); self.goTo('play'); }); await press(page); await expect.poll(at).toBe('home,list,item,paused'); await press(page); await expect.poll(at).toBe('home,list,item'); await page.evaluate(() => Kit.open('Menu', '')); await press(page); await expect(page.locator('#ksheet')).toBeHidden(); expect(await at()).toBe('home,list,item');
   await press(page); await expect.poll(at).toBe('home,list'); await page.evaluate(() => self.goTo('other')); await press(page); await expect.poll(at).toBe('home,list'); await press(page); await expect.poll(at).toBe('home'); await press(page); await expect(page.locator('#backnote')).toHaveText(NOTE); expect(here(page, site)).toBe(true); await press(page); await expect.poll(() => page.url()).toContain('icon-192.png');
+});
+
+test('during a game, Back goes to the first screen and the game is kept', async ({ page, site }) => {
+  await site.open(page, { [site.key]: samples[1] }); await playing(page); await menu(page, 'Settings'); await press(page); await expect(page.locator('#ksheet')).toBeHidden(); await expect(page.locator('.board')).toBeVisible();
+  await press(page); await expect(page.locator('.home')).toBeVisible(); expect(here(page, site)).toBe(true); await playing(page); await press(page); await press(page); await expect(page.locator('#backnote')).toHaveText(NOTE); await press(page); await expect.poll(() => page.url()).toContain('icon-192.png');
 });
 
 test('a reload in the middle keeps Back working', async ({ page, site }) => { await site.open(page); await page.locator('h1').click(); await page.reload(); await page.locator('h1').click(); await press(page); await expect(page.locator('#backnote')).toHaveText(NOTE); expect(here(page, site)).toBe(true); });
@@ -45,7 +50,7 @@ test('a reload in the middle keeps Back working', async ({ page, site }) => { aw
 test('the app works without back.js and vote.js', async ({ page, site }) => { for (const name of ['back', 'vote']) site.edit('index.html', `<script src="${name}.js"></script>\n`, ''); await site.open(page); await menu(page, 'Privacy'); await expect(page.locator('#sheet-title')).toHaveText('Privacy'); });
 
 test('opening a link to a place in the app is not a press of Back', async ({ page, site }) => {
-  site.edit('app.js', "Back.start({ back: () => false, depth: () => 1 });", "self.presses = 0; Back.start({ back: () => { presses++; return false; }, depth: () => 1 });"); await site.open(page); await page.locator('h1').click(); const presses = () => page.evaluate(() => self.presses);
+  site.edit('app.js', "Back.start({ back: () => { if (page !== 'game') return false; ACTIONS.home(); return true; }, depth: () => (page === 'game' ? 2 : 1) });", "self.presses = 0; Back.start({ back: () => { presses++; return false; }, depth: () => 1 });"); await site.open(page); await page.locator('h1').click(); const presses = () => page.evaluate(() => self.presses);
   await page.evaluate(() => { location.hash = 'room=DUCK42'; }); await page.waitForTimeout(200); expect(await presses()).toBe(0); await expect(page.locator('#backnote.on')).toHaveCount(0);
   await press(page); await expect(page.locator('#backnote')).toHaveText(NOTE); expect(await presses()).toBe(1); expect(here(page, site)).toBe(true); await press(page); await expect.poll(() => page.url()).toContain('icon-192.png');
 });

@@ -36,7 +36,7 @@ const BREAKS = {
   'no content security policy': [r => edit(r, 'index.html', 'Content-Security-Policy', 'X-Nothing'), /has a content security policy/],
   'a policy that allows code in the page': [r => edit(r, 'index.html', "script-src 'self'", "script-src 'self' 'unsafe-inline'"), /unsafe/],
   'an outside address nobody approved': [r => edit(r, 'index.html', "connect-src 'self'", "connect-src 'self' https://tracker.example"), /Outside addresses/],
-  'feedback that the policy would block': [r => edit(r, 'version.js', "inbox: ''", "inbox: 'https://script.google.com/x'"), /Feedback can reach/],
+  'feedback that the policy would block': [r => edit(r, 'version.js', /inbox: '[^']*'/, "inbox: 'https://feedback.example/x'"), /Feedback can reach/],
   'a page people can’t zoom': [r => edit(r, 'index.html', 'initial-scale=1', 'initial-scale=1, maximum-scale=1'), /zoom/],
   'no language': [r => edit(r, 'index.html', '<html lang="en">', '<html>'), /language/]
 };
@@ -68,6 +68,13 @@ test('changing the app without raising the version is caught', t => {
   git('init', '-q', '-b', 'main'); git('add', '-A'); git('commit', '-q', '-m', 'Start'); const base = git('rev-parse', 'HEAD').trim(), run = () => checkPwa(root, { repo: REPO, base }).problems.join('\n');
   assert.equal(run(), ''); fs.appendFileSync(path.join(root, 'README.md'), '\nMore words\n'); assert.equal(run(), '', 'documents don’t need a new version');
   fs.appendFileSync(path.join(root, 'app.js'), '\n// changed\n'); assert.match(run(), /version was raised/);
+});
+
+test('a new app’s first version isn’t compared with the template’s, but its next one is compared with its own', t => {
+  const root = copy(t), git = (...args) => execFileSync('git', ['-C', root, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' }), now = fs.readFileSync(path.join(root, 'version.js'), 'utf8').replace(/\bid: '[^']+'/, "id: 'brand-new-app'");
+  const keep = text => { fs.writeFileSync(path.join(root, 'version.js'), text); git('add', '-A'); git('commit', '-q', '-m', 'Save'); return git('rev-parse', 'HEAD').trim(); }, run = base => checkPwa(root, { repo: REPO, base }).problems.join('\n'); git('init', '-q', '-b', 'main');
+  const starter = keep(now.replace(/\bid: '[^']+'/, "id: 'pwa-template'").replace(/\n {2}version: '[^']+'/, "\n  version: '99.0.0'")), first = keep(now); fs.appendFileSync(path.join(root, 'app.js'), '\n// changed\n');
+  assert.equal(run(starter), ''); assert.match(run(first), /version was raised/);
 });
 
 test('versions are compared as numbers, not words', () => { assert.ok(higher('1.10.0', '1.9.9')); assert.ok(!higher('1.2.0', '1.2.0')); assert.ok(!higher('1.2.3', '2.0.0')); });

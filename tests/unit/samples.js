@@ -1,11 +1,20 @@
 'use strict';
-// Realistic saved information, exactly as older versions of the starter app would have stored it.
+// Realistic saved information, exactly as each version of this game stores it.
 // When you change a saved shape, add a sample of the OLD shape here first. Never edit an old sample.
-const TRICKY = ['Milk', 'Call Grandma 📞', 'Buy 2" screws & <b>bolts</b>', 'Crème brûlée for José', 'שלום / 你好', "Don't forget the kids' forms"];
+const { load, plain } = require('./helpers.js');
+const { Engine } = load('boards.js', 'engine.js');
 
-module.exports = {
-  TRICKY,
-  1: JSON.stringify(TRICKY),
-  2: JSON.stringify({ schema: 2, items: TRICKY.map((text, i) => ({ text, done: i % 2 === 1 })) }),
-  3: JSON.stringify({ schema: 3, items: TRICKY.map((text, i) => ({ id: `item-${i}`, text, done: i % 2 === 1, made: 1766000000000 + i })) })
-};
+// A game partway through: the player and the computer have each had two turns, and it is the player's turn.
+function game(racks = ['HOUSEPL?', 'EEAITNRS'], more = {}) {
+  const fresh = plain(Engine.newGame({ layout: 'starburst', first: 0 }, () => 0.5)); delete fresh.first;
+  const pool = Object.entries(plain(Engine.TILES)).flatMap(([l, [, many]]) => Array(many).fill(l)); const take = letters => { for (const l of letters) { const at = pool.indexOf(l); if (at < 0) throw new Error(`No ${l} left`); pool.splice(at, 1); } };
+  take('CARD'); take('OZY'); racks.forEach(take);
+  const board = Engine.put(fresh.board, [[82, 'C'], [83, 'A'], [84, 'R'], [85, 'D'], [70, 'O'], [96, 'Z'], [109, 'Y']].slice(0, 4));
+  pool.push('O', 'Z', 'Y');
+  return { ...fresh, board, racks, bag: pool.join(''), scores: [18, 12], turn: 0, log: [{ who: 0, type: 'play', words: [['CARD', 18]], total: 18, cells: [82, 83, 84, 85], all: false }, { who: 1, type: 'swap', many: 3 }], quiet: 1, ...more };
+}
+const settings = { level: 'medium', length: 'full', layout: 'starburst', frequency: 'standard', mix: 'balanced', hints: 6, timer: 0, family: true, sound: false };
+const stats = { played: 6, won: 4, streak: 2, longest: 3, best: 312, word: ['QUIZ', 88], eights: 1, levels: { easy: [4, 3], medium: [2, 1], hard: [0, 0] } };
+const make = (racks, more, how = {}) => JSON.stringify({ schema: 1, game: game(racks, more), settings: { ...settings, ...how }, stats });
+
+module.exports = { make, settings, stats, 1: make() };

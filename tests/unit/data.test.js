@@ -1,9 +1,10 @@
 'use strict';
 // Proves that people's saved information survives upgrades, failures, damage and backups.
+// It uses the template's small list app, which has older shapes to upgrade. model.test.js tests this game's own information.
 const test = require('node:test'), assert = require('node:assert/strict');
-const { FakeStorage, load, plain } = require('./helpers.js'), samples = require('./samples.js');
+const { FakeStorage, load, plain } = require('./helpers.js'), samples = require('./list-samples.js');
 
-const { Data, Model } = load('version.js', 'data.js', 'model.js'), KEY = `${Model.id}.data`;
+const { Data, Model } = load('version.js', 'data.js', 'tests/unit/list-model.js'), KEY = `${Model.id}.data`;
 const make = (storage, model = Model) => { let clock = 1767000000000; return Data.create(model, { storage, now: () => clock++, appVersion: '1.0.0' }); };
 const texts = state => plain(state.items.map(i => i.text));
 const dones = state => plain(state.items.map(i => i.done));
