@@ -181,8 +181,6 @@ header.top .code.code { display: block; width: auto; min-width: 0; max-width: 10
 .game .tools .go.wait { background: var(--card); color: var(--acc); }
 #ksheet .left li > span:last-child { white-space: nowrap; }
 #ksheet .left i { font-style: normal; opacity: .7; }
-/* On a phone, a short message shows over the scores, so it never covers the tiles or the buttons. */
-@media not all and (min-aspect-ratio: 1/1) { body.playing #ktoast { top: calc(var(--top, 4.2rem) + .2rem); bottom: auto; } }
 
 #ksheet .people .btn.line { border: 2px solid var(--edge); border-radius: 12px; }
 

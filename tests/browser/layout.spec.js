@@ -40,3 +40,8 @@ test('buttons are big enough for a finger', async ({ page, site }) => {
   expect(await small()).toEqual([]); for (const sheet of SHEETS) { await menu(page, sheet); expect(await small(), sheet).toEqual([]); await shut(page); } await page.locator('.boardrow').click(); expect(await small(), 'Board').toEqual([]); await shut(page);
   await playing(page); expect(await small(), 'game').toEqual([]); const wide = await page.evaluate(() => [document.querySelector('.rack .tile').offsetWidth, document.querySelector('.cell').offsetWidth]); expect(wide[0]).toBeGreaterThanOrEqual(38); expect(wide[1]).toBeGreaterThanOrEqual(24);
 });
+
+for (const [width, height] of [[320, 568], [360, 640], [390, 780], [844, 390], [1280, 720]]) test(`short messages leave the scores, tiles and buttons in view at ${width} by ${height}`, async ({ page, site }) => {
+  await page.setViewportSize({ width, height }); await site.open(page, { [site.key]: samples.now }); await playing(page); await page.evaluate(() => Kit.toast('It’s not your turn yet. Your tiles stay here until it is.')); await expect(page.locator('#ktoast')).toBeVisible();
+  const covered = () => page.evaluate(() => { const t = document.querySelector('#ktoast').getBoundingClientRect(); return ['.scores', '.rack', '.tools'].filter(x => { const b = document.querySelector(x).getBoundingClientRect(); return b.left < t.right && b.right > t.left && b.top < t.bottom - 1 && b.bottom > t.top + 1; }); }); await expect.poll(covered).toEqual([]);
+});

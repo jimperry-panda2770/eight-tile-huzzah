@@ -646,12 +646,9 @@
     ...(APP.rooms ? [['Play someone else', 'Tap Play someone to start a room, and send the code to another phone. Current games shows whose turn it is. You can try words while you wait.']] : []),
     ['Need a hand?', 'Hint shows you a word. Tap any word on the board to see what it means. The question mark opens Help.']
   ];
-  function walk(n) {
-    const last = n === STEPS.length - 1;
-    open(STEPS[n][0], `<p class="soft small">Step ${n + 1} of ${STEPS.length}</p><p>${STEPS[n][1]}</p>${last ? '' : `<button class="btn main" type="button" data-do="walkto" data-n="${n + 1}">Next</button>`}${n ? `<button class="btn" type="button" data-do="walkto" data-n="${n - 1}">Back</button>` : ''}`, last ? 'Start' : 'Skip');
-    allSafe(); Kit.whenClosed(() => { store.set('walked', true); if (invited) setTimeout(fromLink, 60); }); // someone sent a room link
-  }
-  ACTIONS.walk = () => walk(0); ACTIONS.walkto = button => walk(Number(button.dataset.n));
+  // words: 'own' because every step is only the game's own fixed words, so a picture for feedback can show them.
+  const walk = () => Kit.walk('Show me around', STEPS.map(([head, text]) => ({ head, html: `<p>${text}</p>` })), { words: 'own', then: () => { store.set('walked', true); if (invited) setTimeout(fromLink, 60); } }); // someone sent a room link
+  ACTIONS.walk = walk;
 
   /* ---------- Start ---------- */
   // Words about the app, never the person, that can go with feedback.
@@ -667,7 +664,7 @@
   draw();
   if (typeof Back === 'object') Back.start({ back: () => { if (page !== 'game') return false; ACTIONS.home(); return true; }, depth: () => (page === 'game' ? 2 : 1) });
   Kit.startUpdates();
-  if (state && !store.get('walked')) walk(0); else fromLink();
+  if (state && !store.get('walked')) walk(); else fromLink();
   if (state) getWords().catch(() => {}); // ready before the first game
   navigator.storage?.persist?.().catch(() => {}); // asks the browser not to clear the game when space runs low
 }

@@ -49,6 +49,7 @@ docs/  CLAUDE.md  .claude/  .github/         instructions, Claude's skills, GitH
 | --- | --- |
 | Change the words or meanings | [The word list](docs/words.md) |
 | Change how two people play each other | [Rooms](docs/rooms.md) |
+| See what every app needs, and what this one is missing | [Standards](docs/standards.md) |
 | Understand how the app works | [Architecture](docs/architecture.md) |
 | Make a change, or settle a conflict | [Branches and conflicts](docs/branches-and-conflicts.md) |
 | Test | [Testing](docs/testing.md) |
