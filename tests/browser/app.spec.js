@@ -78,7 +78,7 @@ test('it can all be played from the keyboard', async ({ page, site }) => {
 });
 
 test('the walkthrough shows once, and again when asked', async ({ page, site }) => {
-  await site.open(page, {}, { walk: true }); const title = page.locator('#sheet-title'); await expect(title).toHaveText('Welcome'); for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Next' }).click(); await expect(title).toHaveText('Need a hand?'); await page.getByRole('button', { name: 'Start' }).click();
+  await site.open(page, {}, { walk: true }); const title = page.locator('#ksheet .step h3'); await expect(page.locator('#sheet-title')).toHaveText('Show me around'); await expect(title).toHaveText('Welcome'); for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Next' }).click(); await expect(title).toHaveText('Need a hand?'); await page.getByRole('button', { name: 'Finish' }).click();
   await expect(page.locator('#ksheet')).toBeHidden(); await expect.poll(() => page.evaluate(id => localStorage.getItem(`${id}.walked`), site.app.id)).toBe('true'); await page.reload(); await expect(page.locator('.home')).toBeVisible(); await expect(page.locator('#ksheet')).toBeHidden(); await page.getByRole('button', { name: 'Help' }).click(); await page.getByRole('button', { name: 'Show me around' }).click(); await expect(title).toHaveText('Welcome');
 });
 

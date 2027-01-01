@@ -6,15 +6,17 @@ self.APP = {
   // Names the saved information on people's phones. Once the app is published, NEVER change it, or they lose sight of their game.
   id: 'eight-tile-huzzah',
   name: 'Eight Tile',
-  version: '1.3.0',
+  version: '1.4.0',
   // The template version this app was last matched with. The update-from-template skill changes it.
-  template: '1.3.3',
+  template: '1.5.1',
   url: 'https://jimperry-panda2770.github.io/eight-tile-huzzah/',
 
   // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The address of this game's own room script, for playing another person. See docs/rooms.md. With '' the game has no rooms.
   rooms: 'https://script.google.com/macros/s/AKfycbykxWShymKcwExbszun9coVFSpRojCwiLbRj6fLxElkPelUQDD5goyCwh8CMYWwxyAnHg/exec',
+  // During a game, short messages sit above the tiles and the buttons under them.
+  above: '.rack',
   // Every outside address this app may contact. It must match connect-src in index.html exactly.
   hosts: ['https://script.google.com', 'https://script.googleusercontent.com'],
 
@@ -45,6 +47,11 @@ self.APP = {
   testing: true,
 
   notes: [
+    { version: '1.4.0', date: 'January 1, 2027', main: 'An easier walkthrough, with buttons that stay in one place.', items: [
+      'Show me around has Back and Next in the same place on every step. You can see it all on one page too.',
+      'Feedback and read aloud are at the top of the walkthrough.',
+      'During a game, short messages show just above your tiles. They don’t cover your tiles, the buttons or the scores.'
+    ] },
     { version: '1.3.0', date: 'December 31, 2026', main: 'Look back at the games you’ve finished.', items: [
       'Tap Your results, then Past games. See who you played, both scores, who won and the finished board.',
       'Tap a word on an old board to see what it means.',

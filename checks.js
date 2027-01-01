@@ -3,6 +3,15 @@
 // Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
+  '1.4.0': [
+    ['walk', 'Tap the question mark, then <b>Show me around</b>. Tap <b>Next</b> all the way through.', '<b>Back</b>, the count and <b>Next</b> stay in the same place on every step. The title and the buttons at the top share one line.'],
+    ['walk-page', 'In <b>Show me around</b>, tap the list button at the top.', 'All seven steps show on one page. Tap the button again to go back to one at a time.'],
+    ['walk-feedback', 'On any step of <b>Show me around</b>, tap the speech bubble. Then close it.', 'Feedback opens, and you come back to the same step.'],
+    ['walk-aloud', 'On any step, tap the letter A with sound waves.', 'The step is read aloud.'],
+    ['messages', 'In a room, tap <b>Play</b> when it isn’t your turn.', 'The message shows just above your tiles. You can still see your tiles, the buttons and the scores.'],
+    ['back-note', 'On the first screen, use your phone’s Back button once.', '“Press back again to leave” shows near the bottom, and the game stays open.'],
+    ['same', 'Look for your games, rooms, results and favorites.', 'Everything is just as you left it.']
+  ],
   '1.3.0': [
     ['past-computer', 'Finish a <b>Quick</b> game against the computer. Tap the house, then <b>Your results</b>, then <b>Past games</b>.', 'The game is at the top, with the computer’s level, the day and time, both scores and who won.'],
     ['past-person', 'Finish a <b>Quick</b> game in a room. Look at <b>Past games</b> on both phones.', 'Each phone shows the other player’s name. The scores match, and it’s listed once.'],

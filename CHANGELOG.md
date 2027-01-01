@@ -5,6 +5,18 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.4.0] - 2027-01-01
+
+### Added
+- `npm run check:standards` and `npm run check:setup`, with the rule file, skills and guides from template 1.5.1.
+
+### Changed
+- Shared kit 2.3.1. The walkthrough uses `Kit.walk()`.
+- Short messages sit above the rack during a game, with `APP.above`. The game's own rule for `#ktoast` is gone.
+
+### Saved data
+- No change.
+
 ## [1.3.0] - 2026-12-31
 
 ### Added

@@ -67,6 +67,11 @@ test('a room link fills in the code, asks a name first, and leaves the address c
   await bo.locator('#myname').fill('<b>Bo</b>'); await go(bo, 'Save'); await expect(bo.locator('#roomcode')).toHaveValue(code); expect(bo.url()).toBe(site.url); await go(bo, 'Join'); await expect(bo.locator('.scores')).toContainText('Ann'); expect((await saved(bo, site.key)).name).toBe('bBob');
 });
 
+test('a room link on a new phone shows the walkthrough first, then the room', async ({ browser, site }, info) => {
+  const room = ready(site), ann = await phone(browser, site, room, info, 'Ann'), code = await start(ann), bo = await phone(browser, site, room, info, 'Bo'); await bo.evaluate(id => localStorage.removeItem(`${id}.walked`), site.app.id); await bo.goto('about:blank'); await bo.goto(`${site.url}#${code}`);
+  await expect(bo.locator('#ksheet .step h3')).toHaveText('Welcome'); await go(bo, 'Next'); await bo.locator('#ksheet .bar').getByRole('button', { name: 'Close' }).click(); await expect(bo.locator('#roomcode')).toHaveValue(code); await go(bo, 'Join'); await expect(bo.locator('.scores')).toContainText('Ann');
+});
+
 test('a wrong code, a full room and no signal each get a plain answer', async ({ browser, site }, info) => {
   const r = await pair(browser, site, info), cy = await phone(browser, site, r.room, info, 'Cy'), err = cy.locator('#joining .err'); await cy.locator('.home [data-do=people]').click(); await go(cy, 'Join with a code');
   for (const [code, words] of [['cat', 'a word and two numbers'], ['PANDA10', 'no room with that code'], [r.code, 'already playing']]) { await cy.locator('#roomcode').fill(code); await go(cy, 'Join'); await expect(err).toContainText(words); } r.room.off = true; await go(cy, 'Join'); await expect(err).toContainText('Check your signal');
