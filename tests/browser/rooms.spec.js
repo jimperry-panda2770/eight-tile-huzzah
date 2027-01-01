@@ -10,7 +10,7 @@ async function phone(browser, site, room, info, name, before = {}) {
   await context.route(url => url.origin === 'https://script.google.com', route => { if (room.off) return route.abort(); room.asked.push(route.request().postData()); return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(room.g.post(route.request().postData())) }); });
   await site.open(page, { [site.key]: JSON.stringify({ ...JSON.parse(samples.now), game: null, rooms: [], past: [], player: '', name, ...before }) }); return page;
 }
-const ready = site => { site.edit('version.js', /rooms: '[^']*'/, `rooms: '${ADDRESS}'`); return { g: google(), asked: [], off: false }; };
+const ready = site => { if (!site.practice) site.edit('version.js', /rooms: '[^']*'/, `rooms: '${ADDRESS}'`); site.practice = true; return { g: google(), asked: [], off: false }; };
 const go = (page, name) => page.locator('#ksheet').getByRole('button', { name }).click();
 async function start(page) { await page.locator('.home [data-do=people]').click(); await go(page, 'Start a new room'); await expect(page.locator('#sheet-title')).toHaveText(/^Room [A-Z]+\d\d$/); await quiet(page); return (await page.locator('#sheet-title').textContent()).slice(5); }
 const quiet = page => expect(page.locator('dialog.working[open]')).toHaveCount(0, { timeout: 8000 });
